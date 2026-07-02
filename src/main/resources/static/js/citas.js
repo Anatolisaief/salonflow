@@ -24,6 +24,9 @@ let citaEditandoId=null;
 let selectorClientes=null;
 let selectorEmpleados=null;
 let selectorServicios=null;
+let citasActuales=[];
+let paginaActual=1;
+const elementosPorPagina=10;
 
 document.addEventListener("DOMContentLoaded",()=>{
     iniciarSelectores();
@@ -145,7 +148,9 @@ function cargarCitas(){
         return response.json();
     })
     .then(citas=>{
-        mostrarCitas(citas);
+        citasActuales=citas;
+        paginaActual=1;
+        mostrarCitasPaginadas();
     })
     .catch(error=>{
         console.error("Error al cargar citas:",error);
@@ -179,6 +184,58 @@ function mostrarCitas(citas){
         `;
         tablaCitas.appendChild(fila);
     });
+}
+
+function mostrarCitasPaginadas(){
+    const inicio=(paginaActual-1)*elementosPorPagina;
+    const fin=inicio+elementosPorPagina;
+
+    const citasPagina=citasActuales.slice(inicio,fin);
+
+    mostrarCitas(citasPagina);
+    mostrarPaginacion();
+}
+
+function mostrarPaginacion(){
+    const contenedor=document.getElementById("paginacionCitas");
+    contenedor.innerHTML="";
+
+    const totalPaginas=Math.ceil(citasActuales.length/elementosPorPagina);
+
+    const botonAnterior=document.createElement("button");
+    botonAnterior.textContent="Anterior";
+    botonAnterior.className="btn-paginacion";
+    botonAnterior.disabled=paginaActual===1;
+    botonAnterior.addEventListener("click",()=>{
+        paginaActual--;
+        mostrarCitasPaginadas();
+    });
+    contenedor.appendChild(botonAnterior);
+
+    for(let i=1;i<=totalPaginas;i++){
+        const boton=document.createElement("button");
+        boton.textContent=i;
+        boton.className=i===paginaActual
+            ? "btn-paginacion activo"
+            : "btn-paginacion";
+
+        boton.addEventListener("click",()=>{
+            paginaActual=i;
+            mostrarCitasPaginadas();
+        });
+
+        contenedor.appendChild(boton);
+    }
+
+    const botonSiguiente=document.createElement("button");
+    botonSiguiente.textContent="Siguiente";
+    botonSiguiente.className="btn-paginacion";
+    botonSiguiente.disabled=paginaActual===totalPaginas;
+    botonSiguiente.addEventListener("click",()=>{
+        paginaActual++;
+        mostrarCitasPaginadas();
+    });
+    contenedor.appendChild(botonSiguiente);
 }
 
 function crearCita(){
