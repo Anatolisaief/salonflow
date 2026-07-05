@@ -266,7 +266,8 @@ function cancelarEdicion(){
 }
 
 function obtenerDatosFormulario(){
-    const serviciosIds=Array.from(inputServiciosIds.selectedOptions).map(option=>Number(option.value));
+    const serviciosIds=selectorServicios.getValue(true).map(id=>Number(id));
+
     return{
         nombre:inputNombre.value.trim(),
         descripcion:inputDescripcion.value.trim(),
@@ -282,7 +283,7 @@ function cargarServicios(){
     .then(response=>response.json())
     .then(servicios=>{
         const opciones=servicios.map(servicio=>({
-            value:servicio.id,
+            value:String(servicio.id),
             label:`${servicio.nombre} - ${servicio.precio} €`
         }));
         selectorServicios=new Choices(inputServiciosIds,{
@@ -307,7 +308,7 @@ function validarPromocion() {
     const fechaFin=inputFechaFin.value;
     const descuento=Number(inputDescuento.value);
 
-    const serviciosIds=Array.from(inputServiciosIds.selectedOptions).map(option=>Number(option.value));
+    const serviciosIds=selectorServicios.getValue(true).map(id=>Number(id));
 
     if(nombre.length<2){
 

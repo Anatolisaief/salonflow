@@ -20,7 +20,7 @@ let serviciosActuales=[];
 let paginaActual=1;
 const elementosPorPagina=10;
 
-document.addEventListener("DOMContentLoaded", cargarServicios);
+document.addEventListener("usuarioCargado", cargarServicios);
 
 formularioServicio.addEventListener("submit", function (event) {
     event.preventDefault();
