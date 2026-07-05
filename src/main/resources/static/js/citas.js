@@ -50,6 +50,7 @@ botonBuscarCita.addEventListener("click",buscarCitas);
 
 botonMostrarTodas.addEventListener("click",()=>{
     textoBusqueda.value="";
+    paginaActual=1;
     cargarCitas();
 });
 
@@ -422,7 +423,9 @@ function buscarCitas(){
             return false;
         });
 
-        mostrarCitas(citasFiltradas);
+        citasActuales=citasFiltradas;
+        paginaActual=1;
+        mostrarCitasPaginadas();
 
         if(citasFiltradas.length===0){
             mostrarAlerta("⚠ No se encontraron citas.","warning");

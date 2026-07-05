@@ -16,6 +16,10 @@ const botonCancelarEdicion = document.getElementById("botonCancelarEdicion");
 
 let promocionEditandoId = null;
 let selectorServicios=null;
+//paginacion
+let promocionesActuales=[];
+let paginaActual=1;
+const elementosPorPagina=10;
 
 document.addEventListener("DOMContentLoaded",()=>{
     cargarPromociones();
@@ -43,12 +47,66 @@ function cargarPromociones(){
         return response.json();
     })
     .then(promociones=>{
-        mostrarPromociones(promociones);
+        promocionesActuales=promociones;
+        paginaActual=1;
+        mostrarPromocionesPaginadas();
     })
     .catch(error=>{
         console.error("Error al cargar promociones:",error);
         mostrarAlerta("✗ Ha ocurrido un error inesperado.","danger");
     });
+}
+
+function mostrarPromocionesPaginadas(){
+    const inicio=(paginaActual-1)*elementosPorPagina;
+    const fin=inicio+elementosPorPagina;
+
+    const promocionesPagina=promocionesActuales.slice(inicio,fin);
+
+    mostrarPromociones(promocionesPagina);
+    mostrarPaginacionPromociones();
+}
+
+function mostrarPaginacionPromociones(){
+    const contenedor=document.getElementById("paginacionPromociones");
+    contenedor.innerHTML="";
+
+    const totalPaginas=Math.ceil(promocionesActuales.length/elementosPorPagina);
+
+    const botonAnterior=document.createElement("button");
+    botonAnterior.textContent="Anterior";
+    botonAnterior.className="btn-paginacion";
+    botonAnterior.disabled=paginaActual===1;
+    botonAnterior.addEventListener("click",()=>{
+        paginaActual--;
+        mostrarPromocionesPaginadas();
+    });
+    contenedor.appendChild(botonAnterior);
+
+    for(let i=1;i<=totalPaginas;i++){
+        const boton=document.createElement("button");
+        boton.textContent=i;
+        boton.className=i===paginaActual
+            ? "btn-paginacion activo"
+            : "btn-paginacion";
+
+        boton.addEventListener("click",()=>{
+            paginaActual=i;
+            mostrarPromocionesPaginadas();
+        });
+
+        contenedor.appendChild(boton);
+    }
+
+    const botonSiguiente=document.createElement("button");
+    botonSiguiente.textContent="Siguiente";
+    botonSiguiente.className="btn-paginacion";
+    botonSiguiente.disabled=paginaActual===totalPaginas;
+    botonSiguiente.addEventListener("click",()=>{
+        paginaActual++;
+        mostrarPromocionesPaginadas();
+    });
+    contenedor.appendChild(botonSiguiente);
 }
 
 function crearPromocion() {

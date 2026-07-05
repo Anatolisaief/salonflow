@@ -17,6 +17,10 @@ const botonGuardarProducto = document.getElementById("botonGuardarProducto");
 const botonCancelarEdicion = document.getElementById("botonCancelarEdicion");
 
 let productoEditandoId = null;
+//paginacion
+let productosActuales = [];
+let paginaActual = 1;
+const elementosPorPagina = 10;
 
 document.addEventListener("DOMContentLoaded", cargarProductos);
 
@@ -45,13 +49,69 @@ function cargarProductos(){
     fetch(API_PRODUCTOS)
         .then(response=>response.json())
         .then(productos=>{
-            mostrarProductos(productos);
+            productosActuales = productos;
+            paginaActual = 1;
+            mostrarProductosPaginados();
         })
         .catch(error=>{
             console.error("Error al cargar productos:",error);
             mostrarAlerta("✗ Ha ocurrido un error inesperado.","danger");
         });
 }
+
+function mostrarProductosPaginados(){
+
+    const inicio = (paginaActual - 1) * elementosPorPagina;
+    const fin = inicio + elementosPorPagina;
+
+    const productosPagina = productosActuales.slice(inicio, fin);
+
+    mostrarProductos(productosPagina);
+    mostrarPaginacionProductos();
+}
+
+function mostrarPaginacionProductos(){
+    const contenedor = document.getElementById("paginacionProductos");
+    contenedor.innerHTML="";
+
+    const totalPaginas=Math.ceil(productosActuales.length/elementosPorPagina);
+
+    const botonAnterior=document.createElement("button");
+    botonAnterior.textContent="Anterior";
+    botonAnterior.className="btn-paginacion";
+    botonAnterior.disabled=paginaActual===1;
+    botonAnterior.addEventListener("click",()=>{
+        paginaActual--;
+        mostrarProductosPaginados();
+    });
+    contenedor.appendChild(botonAnterior);
+
+    for(let i=1;i<=totalPaginas;i++){
+        const boton=document.createElement("button");
+        boton.textContent=i;
+        boton.className=i===paginaActual
+            ? "btn-paginacion activo"
+            : "btn-paginacion";
+
+        boton.addEventListener("click",()=>{
+            paginaActual=i;
+            mostrarProductosPaginados();
+        });
+
+        contenedor.appendChild(boton);
+    }
+
+    const botonSiguiente=document.createElement("button");
+    botonSiguiente.textContent="Siguiente";
+    botonSiguiente.className="btn-paginacion";
+    botonSiguiente.disabled=paginaActual===totalPaginas;
+    botonSiguiente.addEventListener("click",()=>{
+        paginaActual++;
+        mostrarProductosPaginados();
+    });
+    contenedor.appendChild(botonSiguiente);
+}
+
 function crearProducto() {
 
     if (!validarProducto()) {
@@ -173,7 +233,7 @@ function actualizarProducto() {
        }
        return response.json();
    })
-   .then(()=>{
+   .then(()=>{6+
        cancelarEdicion();
        cargarProductos();
        mostrarAlerta("✓ Producto actualizado correctamente.","success");
@@ -228,7 +288,9 @@ function buscarProductosPorNombre(nombre) {
             return response.json();
         })
         .then(productos=>{
-            mostrarProductos(productos);
+            productosActuales = productos;
+            paginaActual = 1;
+            mostrarProductosPaginados();
             if(productos.length===0){
                 mostrarAlerta("⚠ No se encontraron productos.","warning");
             }
@@ -251,7 +313,9 @@ function buscarProductosPorMarca(marca) {
             return response.json();
         })
         .then(productos=>{
-            mostrarProductos(productos);
+            productosActuales = productos;
+            paginaActual = 1;
+            mostrarProductosPaginados();
             if(productos.length===0){
                 mostrarAlerta("⚠ No se encontraron productos.","warning");
             }

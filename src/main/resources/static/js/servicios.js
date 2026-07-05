@@ -9,8 +9,16 @@ const inputDuracion = document.getElementById("duracion");
 
 const botonGuardarServicio = document.getElementById("botonGuardarServicio");
 const botonCancelarEdicion = document.getElementById("botonCancelarEdicion");
+const tipoBusqueda=document.getElementById("tipoBusqueda");
+const textoBusqueda=document.getElementById("textoBusqueda");
+const botonBuscarServicio=document.getElementById("botonBuscarServicio");
+const botonMostrarTodos=document.getElementById("botonMostrarTodos");
 
 let servicioEditandoId = null;
+//paginacion
+let serviciosActuales=[];
+let paginaActual=1;
+const elementosPorPagina=10;
 
 document.addEventListener("DOMContentLoaded", cargarServicios);
 
@@ -26,6 +34,13 @@ formularioServicio.addEventListener("submit", function (event) {
 
 botonCancelarEdicion.addEventListener("click", cancelarEdicion);
 
+botonBuscarServicio.addEventListener("click",buscarServicios);
+
+botonMostrarTodos.addEventListener("click",()=>{
+    textoBusqueda.value="";
+    cargarServicios();
+});
+
 function cargarServicios(){
     fetch(API_SERVICIOS)
     .then(response=>{
@@ -35,13 +50,112 @@ function cargarServicios(){
         return response.json();
     })
     .then(servicios=>{
-        mostrarServicios(servicios);
+        serviciosActuales=servicios;
+        paginaActual=1;
+        mostrarServiciosPaginados();
     })
     .catch(error=>{
         console.error("Error al cargar servicios:",error);
         mostrarAlerta("✗ Ha ocurrido un error inesperado.","danger");
     });
 }
+
+function mostrarServiciosPaginados(){
+    const inicio=(paginaActual-1)*elementosPorPagina;
+    const fin=inicio+elementosPorPagina;
+
+    const serviciosPagina=serviciosActuales.slice(inicio,fin);
+
+    mostrarServicios(serviciosPagina);
+    mostrarPaginacionServicios();
+}
+
+function mostrarPaginacionServicios(){
+    const contenedor=document.getElementById("paginacionServicios");
+    contenedor.innerHTML="";
+
+    const totalPaginas=Math.ceil(serviciosActuales.length/elementosPorPagina);
+
+    const botonAnterior=document.createElement("button");
+    botonAnterior.textContent="Anterior";
+    botonAnterior.className="btn-paginacion";
+    botonAnterior.disabled=paginaActual===1;
+    botonAnterior.addEventListener("click",()=>{
+        paginaActual--;
+        mostrarServiciosPaginados();
+    });
+    contenedor.appendChild(botonAnterior);
+
+    for(let i=1;i<=totalPaginas;i++){
+        const boton=document.createElement("button");
+        boton.textContent=i;
+        boton.className=i===paginaActual ? "btn-paginacion activo" : "btn-paginacion";
+
+        boton.addEventListener("click",()=>{
+            paginaActual=i;
+            mostrarServiciosPaginados();
+        });
+
+        contenedor.appendChild(boton);
+    }
+
+    const botonSiguiente=document.createElement("button");
+    botonSiguiente.textContent="Siguiente";
+    botonSiguiente.className="btn-paginacion";
+    botonSiguiente.disabled=paginaActual===totalPaginas;
+    botonSiguiente.addEventListener("click",()=>{
+        paginaActual++;
+        mostrarServiciosPaginados();
+    });
+    contenedor.appendChild(botonSiguiente);
+}
+
+function buscarServicios(){
+    const tipo=tipoBusqueda.value;
+    const valor=textoBusqueda.value.trim().toLowerCase();
+
+    if(valor===""){
+        cargarServicios();
+        return;
+    }
+
+    fetch(API_SERVICIOS)
+    .then(response=>response.json())
+    .then(servicios=>{
+        const serviciosFiltrados=servicios.filter(servicio=>{
+            if(tipo==="id"){
+                return String(servicio.id)===valor;
+            }
+
+            if(tipo==="nombre"){
+                return servicio.nombre.toLowerCase().includes(valor);
+            }
+
+            if(tipo==="precio"){
+                return servicio.precio<=Number(valor);
+            }
+
+            if(tipo==="duracion"){
+                return servicio.duracion<=Number(valor);
+            }
+
+            return false;
+        });
+
+        serviciosActuales=serviciosFiltrados;
+        paginaActual=1;
+        mostrarServiciosPaginados();
+
+        if(serviciosFiltrados.length===0){
+            mostrarAlerta("⚠ No se encontraron servicios.","warning");
+        }
+    })
+    .catch(error=>{
+        console.error("Error al buscar servicios:",error);
+        mostrarAlerta("✗ Ha ocurrido un error inesperado.","danger");
+    });
+}
+
 function mostrarServicios(servicios){
     tablaServicios.innerHTML="";
     servicios.sort((a,b)=>a.id-b.id);
@@ -191,6 +305,8 @@ function cancelarEdicion() {
     botonGuardarServicio.classList.add("btn-primary");
     botonCancelarEdicion.classList.add("d-none");
 }
+
+
 
 function validarServicio() {
 

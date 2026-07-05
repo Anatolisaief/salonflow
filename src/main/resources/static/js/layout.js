@@ -45,6 +45,7 @@ function aplicarPermisosMenu(){
         })
         .then(usuario=>{
             window.usuarioActual=usuario;
+
             const nombre=document.getElementById("usuarioNavbarNombre");
             const rol=document.getElementById("usuarioNavbarRol");
 
@@ -61,6 +62,8 @@ function aplicarPermisosMenu(){
                     elemento.remove();
                 });
             }
+
+            document.dispatchEvent(new Event("usuarioCargado"));
         })
         .catch(error=>{
             console.error("Error al aplicar permisos del menú:",error);

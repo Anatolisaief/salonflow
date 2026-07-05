@@ -90,6 +90,61 @@
     </div>
 
     <div class="card mt-5">
+        <div class="card-header">
+            Buscar servicios
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+                    <label for="tipoBusqueda" class="form-label">
+                        Buscar por
+                    </label>
+
+                    <select class="form-select" id="tipoBusqueda">
+                        <option value="nombre">Nombre</option>
+                        <option value="precio">Precio máximo</option>
+                        <option value="duracion">Duración máxima</option>
+                        <option value="id">ID</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="textoBusqueda" class="form-label">
+                        Valor de búsqueda
+                    </label>
+
+                    <input
+                            type="text"
+                            class="form-control"
+                            id="textoBusqueda"
+                            placeholder="Ej: Corte, 30, 60 o 5">
+                </div>
+
+                <div class="col-md-3">
+
+                    <button
+                            class="btn btn-filtro w-100 mb-2"
+                            id="botonBuscarServicio">
+                        Buscar
+                    </button>
+
+                    <button
+                            class="btn btn-mostrar w-100"
+                            id="botonMostrarTodos">
+                        Mostrar todos
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card mt-5">
         <div class="card-header">Lista de servicios</div>
 
         <div class="card-body">
@@ -107,6 +162,9 @@
                 <tbody id="tablaServicios">
                 </tbody>
             </table>
+            <div id="paginacionServicios"
+                 class="d-flex justify-content-center gap-2 my-4">
+            </div>
         </div>
     </div>
 

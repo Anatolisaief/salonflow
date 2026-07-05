@@ -12,6 +12,10 @@ const botonGuardarEmpleado = document.getElementById("botonGuardarEmpleado");
 const botonCancelarEdicion = document.getElementById("botonCancelarEdicion");
 
 let empleadoEditandoId = null;
+//paginacion
+let empleadosActuales = [];
+let paginaActual = 1;
+const elementosPorPagina = 10;
 
 document.addEventListener("DOMContentLoaded", cargarEmpleados);
 
@@ -28,45 +32,122 @@ formularioEmpleado.addEventListener("submit", function (event) {
 botonCancelarEdicion.addEventListener("click", cancelarEdicion);
 
 function cargarEmpleados() {
+
     fetch(API_EMPLEADOS)
         .then(response => response.json())
         .then(empleados => {
-            tablaEmpleados.innerHTML = "";
 
-            empleados.sort((a, b) => a.id - b.id);
+            empleadosActuales = empleados;
+            paginaActual = 1;
+            mostrarEmpleadosPaginados();
 
-            empleados.forEach(empleado => {
-                const fila = document.createElement("tr");
-
-                fila.innerHTML = `
-                    <td>${empleado.id}</td>
-                    <td>${empleado.nombre}</td>
-                    <td>${empleado.cargo}</td>
-                    <td>
-                        ${formatearHora(empleado.horaInicio)}
-                        -
-                        ${formatearHora(empleado.horaFin)}
-                    </td>
-                    <td>
-                        <button class="btn btn-editar"
-                                onclick="prepararEdicionEmpleado(${empleado.id})">
-                            Editar
-                        </button>
-
-                        <button class="btn btn-eliminar"
-                                onclick="abrirModalEliminar(${empleado.id},eliminarEmpleado)">
-                            Eliminar
-                        </button>
-                    </td>
-                `;
-
-                tablaEmpleados.appendChild(fila);
-            });
         })
         .catch(error => {
             console.error("Error al cargar empleados:", error);
             mostrarAlerta("✗ Ha ocurrido un error inesperado.", "danger");
         });
+
+}
+
+function mostrarEmpleadosPaginados(){
+
+    const inicio = (paginaActual - 1) * elementosPorPagina;
+    const fin = inicio + elementosPorPagina;
+
+    const empleadosPagina = empleadosActuales.slice(inicio, fin);
+
+    mostrarEmpleados(empleadosPagina);
+    mostrarPaginacionEmpleados();
+
+}
+
+function mostrarPaginacionEmpleados(){
+
+    const contenedor = document.getElementById("paginacionEmpleados");
+    contenedor.innerHTML = "";
+
+    const totalPaginas = Math.ceil(empleadosActuales.length / elementosPorPagina);
+
+    const botonAnterior = document.createElement("button");
+    botonAnterior.textContent = "Anterior";
+    botonAnterior.className = "btn-paginacion";
+    botonAnterior.disabled = paginaActual === 1;
+
+    botonAnterior.addEventListener("click", () => {
+        paginaActual--;
+        mostrarEmpleadosPaginados();
+    });
+
+    contenedor.appendChild(botonAnterior);
+
+    for(let i = 1; i <= totalPaginas; i++){
+
+        const boton = document.createElement("button");
+
+        boton.textContent = i;
+
+        boton.className = i === paginaActual
+            ? "btn-paginacion activo"
+            : "btn-paginacion";
+
+        boton.addEventListener("click", () => {
+            paginaActual = i;
+            mostrarEmpleadosPaginados();
+        });
+
+        contenedor.appendChild(boton);
+    }
+
+    const botonSiguiente = document.createElement("button");
+
+    botonSiguiente.textContent = "Siguiente";
+    botonSiguiente.className = "btn-paginacion";
+    botonSiguiente.disabled = paginaActual === totalPaginas;
+
+    botonSiguiente.addEventListener("click", () => {
+        paginaActual++;
+        mostrarEmpleadosPaginados();
+    });
+
+    contenedor.appendChild(botonSiguiente);
+}
+
+function mostrarEmpleados(empleados) {
+
+    tablaEmpleados.innerHTML = "";
+
+    empleados.sort((a, b) => a.id - b.id);
+
+    empleados.forEach(empleado => {
+
+        const fila = document.createElement("tr");
+
+        fila.innerHTML = `
+            <td>${empleado.id}</td>
+            <td>${empleado.nombre}</td>
+            <td>${empleado.cargo}</td>
+            <td>
+                ${formatearHora(empleado.horaInicio)}
+                -
+                ${formatearHora(empleado.horaFin)}
+            </td>
+            <td>
+                <button class="btn btn-editar"
+                        onclick="prepararEdicionEmpleado(${empleado.id})">
+                    Editar
+                </button>
+
+                <button class="btn btn-eliminar"
+                        onclick="abrirModalEliminar(${empleado.id}, eliminarEmpleado)">
+                    Eliminar
+                </button>
+            </td>
+        `;
+
+        tablaEmpleados.appendChild(fila);
+
+    });
+
 }
 
 function crearEmpleado() {

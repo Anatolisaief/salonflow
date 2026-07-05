@@ -20,7 +20,12 @@ const botonCancelarEdicion = document.getElementById("botonCancelarEdicion");
 
 let clienteEditandoId = null;
 
-document.addEventListener("DOMContentLoaded", cargarClientes);
+//paginacion
+let clientesActuales = [];
+let paginaActual = 1;
+const elementosPorPagina = 10;
+
+document.addEventListener("usuarioCargado", cargarClientes);
 
 formularioCliente.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -38,6 +43,7 @@ botonBuscarCliente.addEventListener("click", buscarClientes);
 
 botonMostrarTodos.addEventListener("click", function () {
     textoBusqueda.value = "";
+    paginaActual = 1;
     cargarClientes();
 });
 
@@ -45,7 +51,9 @@ function cargarClientes() {
     fetch(API_CLIENTES)
         .then(response => response.json())
         .then(clientes => {
-            mostrarClientes(clientes);
+            clientesActuales = clientes;
+            paginaActual = 1;
+            mostrarClientesPaginados();
         })
         .catch(error => {
             console.error("Error al cargar clientes:", error);
@@ -54,6 +62,59 @@ function cargarClientes() {
                 "danger"
             );
         });
+}
+
+function mostrarClientesPaginados() {
+
+    const inicio = (paginaActual - 1) * elementosPorPagina;
+    const fin = inicio + elementosPorPagina;
+
+    const clientesPagina = clientesActuales.slice(inicio, fin);
+
+    mostrarClientes(clientesPagina);
+    mostrarPaginacionClientes();
+}
+
+function mostrarPaginacionClientes(){
+    const contenedor = document.getElementById("paginacionClientes");
+    contenedor.innerHTML="";
+
+    const totalPaginas=Math.ceil(clientesActuales.length/elementosPorPagina);
+
+    const botonAnterior=document.createElement("button");
+    botonAnterior.textContent="Anterior";
+    botonAnterior.className="btn-paginacion";
+    botonAnterior.disabled=paginaActual===1;
+    botonAnterior.addEventListener("click",()=>{
+        paginaActual--;
+        mostrarClientesPaginados();
+    });
+    contenedor.appendChild(botonAnterior);
+
+    for(let i=1;i<=totalPaginas;i++){
+        const boton=document.createElement("button");
+        boton.textContent=i;
+        boton.className=i===paginaActual
+            ? "btn-paginacion activo"
+            : "btn-paginacion";
+
+        boton.addEventListener("click",()=>{
+            paginaActual=i;
+            mostrarClientesPaginados();
+        });
+
+        contenedor.appendChild(boton);
+    }
+
+    const botonSiguiente=document.createElement("button");
+    botonSiguiente.textContent="Siguiente";
+    botonSiguiente.className="btn-paginacion";
+    botonSiguiente.disabled=paginaActual===totalPaginas;
+    botonSiguiente.addEventListener("click",()=>{
+        paginaActual++;
+        mostrarClientesPaginados();
+    });
+    contenedor.appendChild(botonSiguiente);
 }
 
 function crearCliente() {
@@ -301,7 +362,9 @@ function buscarClientes() {
                 return false;
             });
 
-            mostrarClientes(clientesFiltrados);
+            clientesActuales = clientesFiltrados;
+            paginaActual = 1;
+            mostrarClientesPaginados();
 
             if (clientesFiltrados.length === 0) {
                 mostrarAlerta(
