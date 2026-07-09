@@ -5,12 +5,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+//DTO que recibe y valida los datos para actualizar un usuario,
+//permitiendo dejar la contraseña vacía cuando no se desea cambiar.
 public class UsuarioUpdateRequest {
 
     @NotBlank(message="El usuario es obligatorio.")
     @Size(min=3,max=50,message="El usuario debe tener entre 3 y 50 caracteres.")
     private String username;
 
+    //cambiar contraseña no es obligatorio
     @Size(max=100,message="La contraseña no puede superar los 100 caracteres.")
     private String password;
 

@@ -2,6 +2,8 @@ package com.anatoli.salonflow.controller;
 
 import com.anatoli.salonflow.model.Rol;
 
+//DTO que contiene únicamente la información que el
+//backend devuelve al frontend, evitando exponer datos sensibles como la contraseña.
 public class UsuarioResponse {
 
     private Long id;

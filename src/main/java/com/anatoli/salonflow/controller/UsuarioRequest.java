@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+//DTO
+//un objeto temporal que recibe, valida y transporta
+//los datos enviados por el frontend antes de convertirlos en un Usuario
 public class UsuarioRequest{
     @NotBlank(message="El usuario es obligatorio.")
     @Size(min=3,max=50,message="El usuario debe tener entre 3 y 50 caracteres.")
