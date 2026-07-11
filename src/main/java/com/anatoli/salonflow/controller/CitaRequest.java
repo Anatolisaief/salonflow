@@ -2,9 +2,9 @@ package com.anatoli.salonflow.controller;
 
 import java.time.LocalDateTime;
 import com.anatoli.salonflow.model.EstadoCita;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 
+//DTO que recibe los datos que envía el frontend cuando se crea o actualiza una cita
 public class CitaRequest {
 
     @NotNull(message = "La fecha y hora es obligatoria.")

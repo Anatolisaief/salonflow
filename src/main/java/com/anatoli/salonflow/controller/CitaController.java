@@ -15,11 +15,13 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
-@RestController
-@RequestMapping("/citas")
-@PreAuthorize("hasAnyRole('ADMIN','EMPLEADO')")
+//gestiona las citas: listar, obtener una, crear, actualizar y eliminar
+@RestController //la clase recibe peticiones HTTP y devuelve datos, normalmente JSON
+@RequestMapping("/citas") //Todas las rutas empiezan por /citas
+@PreAuthorize("hasAnyRole('ADMIN','EMPLEADO')") //Permite acceder a los métodos a usuarios con rol ADMIN o EMPLEADO
 public class CitaController {
 
+    //Repositorios
     private final CitaRepository citaRepository;
     private final ClienteRepository clienteRepository;
     private final ServicioRepository servicioRepository;
@@ -36,6 +38,7 @@ public class CitaController {
         this.empleadoRepository = empleadoRepository;
     }
 
+    //Devuelve todas las citas de la base de datos
     @GetMapping
     public List<Cita> listarCitas() {
         return citaRepository.findAll();
@@ -47,8 +50,9 @@ public class CitaController {
     }
 
     @PostMapping
-    public Cita crearCita(@Valid @RequestBody CitaRequest request) {
+    public Cita crearCita(@Valid @RequestBody CitaRequest request) {//@RequestBody convierte el JSON recibido en un objeto CitaRequest
 
+        //Obtiene el id del cliente enviado en el request y lo busca
         Cliente cliente = clienteRepository.findById(request.getClienteId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
@@ -67,6 +71,7 @@ public class CitaController {
                         "El empleado no existe."
                 ));
 
+        //Comprueba si ese empleado ya tiene una cita exactamente en esa fecha y hora.
         if (citaRepository.existsByEmpleadoIdAndFechaHora(
                 request.getEmpleadoId(),
                 request.getFechaHora())) {
@@ -77,19 +82,19 @@ public class CitaController {
             );
         }
 
-        Cita cita = new Cita();
+        Cita cita = new Cita();//Crea una cita vacía
         cita.setFechaHora(request.getFechaHora());
         cita.setEstado(request.getEstado());
         cita.setCliente(cliente);
         cita.setServicio(servicio);
         cita.setEmpleado(empleado);
 
-        return citaRepository.save(cita);
+        return citaRepository.save(cita); //Guarda la cita y la devuelve
     }
 
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") //Solo los administradores pueden eliminar citas
     public void eliminarCita(@PathVariable Long id) {
         citaRepository.deleteById(id);
     }
@@ -128,6 +133,7 @@ public class CitaController {
                 !cita.getEmpleado().getId().equals(request.getEmpleadoId())
                         || !cita.getFechaHora().equals(request.getFechaHora());
 
+        //Solo busca conflictos si ha cambiado el empleado o la fecha
         if(cambiaEmpleadoOFecha &&
                 citaRepository.existsByEmpleadoIdAndFechaHoraAndIdNot(
                         request.getEmpleadoId(),
@@ -140,6 +146,7 @@ public class CitaController {
             );
         }
 
+        //Actualizar campos
         cita.setFechaHora(request.getFechaHora());
         cita.setEstado(request.getEstado());
         cita.setCliente(cliente);

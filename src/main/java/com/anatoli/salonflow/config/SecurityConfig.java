@@ -15,40 +15,52 @@ import org.springframework.security.authentication.AuthenticationProvider;
 
 import org.springframework.http.HttpMethod;
 
-
-@Configuration
-@EnableMethodSecurity
+// configura la seguridad de Spring Security: login, permisos, contraseña, páginas protegidas y logout.
+@Configuration //configuración de Spring. Spring la lee al iniciar la aplicación
+@EnableMethodSecurity //Activa permisos en métodos
 public class SecurityConfig{
 
+    //Guarda el servicio que carga usuarios desde la base de datos
     private final UsuarioDetailsService usuarioDetailsService;
 
+    //Constructor
     public SecurityConfig(UsuarioDetailsService usuarioDetailsService){
         this.usuarioDetailsService=usuarioDetailsService;
     }
 
+    //Crea un objeto para cifrar contraseñas
     @Bean
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
     }
 
+    //Crea el proveedor que se encarga de comprobar el login
     @Bean
     public AuthenticationProvider authenticationProvider(){
+        //Proveedor basado en usuarios guardados en base de datos
         DaoAuthenticationProvider provider=new DaoAuthenticationProvider();
+        //Le dice dónde buscar el usuario
         provider.setUserDetailsService(usuarioDetailsService);
+        //Compara la contraseña escrita en el login con la contraseña cifrada de la base de datos
         provider.setPasswordEncoder(passwordEncoder());
+        //Devuelve el proveedor configurado
         return provider;
     }
 
+
+    //Crea el gestor de autenticación
+    //Se usa cuando quieres hacer login manualmente desde código, por ejemplo en un AuthController
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception{
         return config.getAuthenticationManager();
     }
 
+    //la configuración principal de seguridad web.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http
-                .csrf(csrf->csrf.disable())
-                .authorizeHttpRequests(auth->auth
+                .csrf(csrf->csrf.disable())//Desactiva CSRF
+                .authorizeHttpRequests(auth->auth //configura qué rutas son públicas y cuáles necesitan login
                         .requestMatchers(
                                 "/css/**",
                                 "/js/**",
@@ -73,15 +85,17 @@ public class SecurityConfig{
 
                         .anyRequest().authenticated()
                 )
+                //Si el usuario ha iniciado sesión, pero no tiene permisos, se le manda a:
                 .exceptionHandling(exception->exception
                         .accessDeniedPage("/acceso-denegado.html")
                 )
 
+                //Activa login con formulario
                 .formLogin(form->form
                         .loginPage("/login.html")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/index.html",true)
-                        .failureUrl("/login.html?error")
+                        .defaultSuccessUrl("/index.html",true)//Si el login es correcto, manda siempre a:
+                        .failureUrl("/login.html?error")//Si el login falla, vuelve a:
                         .permitAll()
                 )
                 .logout(logout->logout
@@ -90,6 +104,7 @@ public class SecurityConfig{
                         .permitAll()
                 );
 
+        //Construye y devuelve toda la configuración de seguridad
         return http.build();
     }
 }

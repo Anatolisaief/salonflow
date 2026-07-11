@@ -1,11 +1,14 @@
+//Guardan las URLs de los endpoints del backend
 const API_CITAS="http://localhost:8080/citas";
 const API_CLIENTES="http://localhost:8080/clientes";
 const API_EMPLEADOS="http://localhost:8080/empleados";
 const API_SERVICIOS="http://localhost:8080/servicios";
 
+//Busca el formulario en el HTML
 const formularioCita=document.getElementById("formularioCita");
+//Hace referencia al <tbody> donde se mostrarán las citas
 const tablaCitas=document.getElementById("tablaCitas");
-
+// lo mismo con los imputs
 const inputFechaHora=document.getElementById("fechaHora");
 const selectEstado=document.getElementById("estado");
 const selectCliente=document.getElementById("clienteId");
@@ -20,14 +23,20 @@ const botonMostrarTodas=document.getElementById("botonMostrarTodas");
 const botonGuardarCita=document.getElementById("botonGuardarCita");
 const botonCancelarEdicion=document.getElementById("botonCancelarEdicion");
 
+//Sirve para saber si estás editando una cita, si es null - una cita nueva
 let citaEditandoId=null;
+//Aquí se guardará el objeto de la librería Choices.js
 let selectorClientes=null;
 let selectorEmpleados=null;
 let selectorServicios=null;
+//Guarda todas las citas cargadas
 let citasActuales=[];
+//Página actual.
 let paginaActual=1;
+//Número de citas que aparecen por página.
 const elementosPorPagina=10;
 
+//Este evento ocurre cuando el HTML ya está cargado
 document.addEventListener("DOMContentLoaded",()=>{
     iniciarSelectores();
     cargarClientes();
@@ -36,10 +45,13 @@ document.addEventListener("DOMContentLoaded",()=>{
     cargarCitas();
 });
 
+//Se ejecuta al pulsar: Crear cita o Guardar cambios
 formularioCita.addEventListener("submit",event=>{
-    event.preventDefault();
+    event.preventDefault();//Evita que el navegador recargue la página
+    //Si no estás editando crea cita
     if(citaEditandoId===null){
         crearCita();
+        //Si sí estás editando: la actualiza
     }else{
         actualizarCita();
     }
@@ -55,6 +67,7 @@ botonMostrarTodas.addEventListener("click",()=>{
 });
 
 function iniciarSelectores(){
+//Inicializa la librería Choices.js, gracias a ella los <select> son más cómodos
     selectorClientes=new Choices(selectCliente,{
         searchEnabled:true,
         shouldSort:false,
@@ -78,18 +91,33 @@ function iniciarSelectores(){
 }
 
 function cargarClientes(){
-    fetch(API_CLIENTES)
-    .then(response=>{
+    fetch(API_CLIENTES) //GET /clientes
+    .then(response=>{ //Comprueba la respuesta
         if(!response.ok){
             throw new Error();
         }
-        return response.json();
+        return response.json();//Convierte el JSON en objetos JavaScript
     })
     .then(clientes=>{
-        const opciones=clientes.map(cliente=>({
+        const opciones=clientes.map(cliente=>({ // transforma el objeto:
+        /*
+        {
+         id:1,
+         nombre:"Ana",
+         telefono:"123456"
+        }
+
+        en
+
+        {
+         value:"1",
+         label:"Ana - 123456"
+        }
+        */
             value:String(cliente.id),
             label:`${cliente.nombre} - ${cliente.telefono}`
         }));
+        //Llena el selector con esos datos.
         selectorClientes.setChoices(opciones,"value","label",true);
     })
     .catch(error=>{
@@ -141,7 +169,7 @@ function cargarServicios(){
 }
 
 function cargarCitas(){
-    fetch(API_CITAS)
+    fetch(API_CITAS)//GET /citas
     .then(response=>{
         if(!response.ok){
             throw new Error();
