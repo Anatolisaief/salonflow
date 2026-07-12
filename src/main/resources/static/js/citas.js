@@ -174,12 +174,12 @@ function cargarCitas(){
         if(!response.ok){
             throw new Error();
         }
-        return response.json();
+        return response.json();//Convierte el JSON en objetos JavaScript
     })
     .then(citas=>{
-        citasActuales=citas;
+        citasActuales=citas; //guarda las citas en memoria
         paginaActual=1;
-        mostrarCitasPaginadas();
+        mostrarCitasPaginadas();//Solo enseña la página correspondiente
     })
     .catch(error=>{
         console.error("Error al cargar citas:",error);
@@ -190,9 +190,9 @@ function cargarCitas(){
 function mostrarCitas(citas){
     tablaCitas.innerHTML="";
     citas.sort((a,b)=>a.id-b.id);
-    citas.forEach(cita=>{
-        const fila=document.createElement("tr");
-        const botonEliminar = window.usuarioActual?.rol === "ADMIN"
+    citas.forEach(cita=>{//Recorre las citas
+        const fila=document.createElement("tr");//Para cada una crea una fila
+        const botonEliminar = window.usuarioActual?.rol === "ADMIN"//comprueba si el usuario es administrador
         ? `
          <button class="btn btn-eliminar" onclick="abrirModalEliminar(${cita.id},eliminarCita)">Eliminar</button>
          `
@@ -211,46 +211,48 @@ function mostrarCitas(citas){
                 ${botonEliminar}
             </td>
         `;
-        tablaCitas.appendChild(fila);
+        tablaCitas.appendChild(fila);//Añade la fila a la tabla
     });
 }
 
+//muestra únicamente las citas de la página actual
 function mostrarCitasPaginadas(){
-    const inicio=(paginaActual-1)*elementosPorPagina;
-    const fin=inicio+elementosPorPagina;
+    const inicio=(paginaActual-1)*elementosPorPagina;//Calcula desde qué posición del array debe empezar
+    const fin=inicio+elementosPorPagina;//Calcula hasta qué posición debe coger elementos
 
-    const citasPagina=citasActuales.slice(inicio,fin);
+    const citasPagina=citasActuales.slice(inicio,fin);//slice() crea un nuevo array con una parte de citasActuales
 
-    mostrarCitas(citasPagina);
-    mostrarPaginacion();
+    mostrarCitas(citasPagina);//Muestra en la tabla solo las citas de esa página
+    mostrarPaginacion();//Crea o actualiza los botones
 }
 
+//crea los botones de paginación
 function mostrarPaginacion(){
     const contenedor=document.getElementById("paginacionCitas");
-    contenedor.innerHTML="";
+    contenedor.innerHTML="";//Esto es necesario porque cada vez que se cambia de página, se vuelve a crear la paginación
 
-    const totalPaginas=Math.ceil(citasActuales.length/elementosPorPagina);
+    const totalPaginas=Math.ceil(citasActuales.length/elementosPorPagina);//Calcula cuántas páginas hacen falta
 
     const botonAnterior=document.createElement("button");
     botonAnterior.textContent="Anterior";
     botonAnterior.className="btn-paginacion";
-    botonAnterior.disabled=paginaActual===1;
+    botonAnterior.disabled=paginaActual===1;//Desactiva el botón cuando estás en la primera página
     botonAnterior.addEventListener("click",()=>{
-        paginaActual--;
+        paginaActual--;//Resta uno a la página actual
         mostrarCitasPaginadas();
     });
     contenedor.appendChild(botonAnterior);
 
-    for(let i=1;i<=totalPaginas;i++){
+    for(let i=1;i<=totalPaginas;i++){//Crea un botón por cada página
         const boton=document.createElement("button");
         boton.textContent=i;
         boton.className=i===paginaActual
-            ? "btn-paginacion activo"
+            ? "btn-paginacion activo" //La página actual recibe la clase activo
             : "btn-paginacion";
 
         boton.addEventListener("click",()=>{
-            paginaActual=i;
-            mostrarCitasPaginadas();
+            paginaActual=i; //cambia paginaActual
+            mostrarCitasPaginadas(); //vuelve a mostrar las citas de esa página
         });
 
         contenedor.appendChild(boton);
@@ -259,7 +261,7 @@ function mostrarPaginacion(){
     const botonSiguiente=document.createElement("button");
     botonSiguiente.textContent="Siguiente";
     botonSiguiente.className="btn-paginacion";
-    botonSiguiente.disabled=paginaActual===totalPaginas;
+    botonSiguiente.disabled=paginaActual===totalPaginas;//Desactiva el botón si estás en la última página
     botonSiguiente.addEventListener("click",()=>{
         paginaActual++;
         mostrarCitasPaginadas();
@@ -272,22 +274,22 @@ function crearCita(){
         return;
     }
 
-    const nuevaCita=obtenerDatosFormulario();
+    const nuevaCita=obtenerDatosFormulario();//Recoge los datos del formulario y los guarda en un objeto
 
-    fetch(API_CITAS,{
+    fetch(API_CITAS,{//POST /citas
         method:"POST",
         headers:{
             "Content-Type":"application/json"
-        },
-        body:JSON.stringify(nuevaCita)
+        },//Indica al backend que los datos enviados están en formato JSON
+        body:JSON.stringify(nuevaCita)//Convierte el objeto JavaScript en texto JSON
     })
-    .then(response=>{
-        if(!response.ok){
+    .then(response=>{//Se ejecuta cuando el backend responde
+        if(!response.ok){//Comprueba si la respuesta fue incorrecta
             throw new Error("No se pudo crear la cita. El empleado ya tiene una cita en esa fecha y hora.");
         }
-        return response.json();
+        return response.json();//Convierte la respuesta del backend de JSON a objeto JavaScript
     })
-    .then(()=>{
+    .then(()=>{//Se ejecuta si la cita se ha creado correctamente
         formularioCita.reset();
         limpiarSelectores();
         cargarCitas();
@@ -299,22 +301,29 @@ function crearCita(){
     });
 }
 
+//prepara el formulario para editar una cita existente, Recibe el id de la cita
 function prepararEdicionCita(id){
     fetch(`${API_CITAS}/${id}`)
+    //Comprueba que la respuesta sea correcta y convierte la cita recibida en un objeto JavaScript
     .then(response=>{
         if(!response.ok){
             throw new Error();
         }
         return response.json();
     })
+    //Aquí cita contiene los datos devueltos por el backend
     .then(cita=>{
+    //Guarda el id de la cita que se está editando
+    // Esto permite que el formulario sepa que ya no está creando una cita nueva
         citaEditandoId=cita.id;
         inputFechaHora.value=cita.fechaHora;
         selectEstado.value=cita.estado;
 
         limpiarSelectores();
 
+        //Comprueba si la cita tiene cliente asociado
         if(cita.cliente){
+        //Selecciona en Choices.js el cliente correspondiente.
             selectorClientes.setChoiceByValue(String(cita.cliente.id));
         }
 
@@ -331,6 +340,7 @@ function prepararEdicionCita(id){
         botonGuardarCita.classList.add("btn-success");
         botonCancelarEdicion.classList.remove("d-none");
 
+        //Desplaza la página suavemente hasta arriba, donde está el formulario
         window.scrollTo({
             top:0,
             behavior:"smooth"
@@ -342,12 +352,13 @@ function prepararEdicionCita(id){
     });
 }
 
+//guarda los cambios de una cita existente
 function actualizarCita(){
     if(!validarCita()){
         return;
     }
 
-    const citaActualizada=obtenerDatosFormulario();
+    const citaActualizada=obtenerDatosFormulario();//Recoge los nuevos datos del formulario
 
     fetch(`${API_CITAS}/${citaEditandoId}`,{
         method:"PUT",
@@ -356,12 +367,14 @@ function actualizarCita(){
         },
         body:JSON.stringify(citaActualizada)
     })
-    .then(response=>{
+    .then(response=>{//Procesa la respuesta del backend
         if(!response.ok){
             throw new Error("No se pudo actualizar la cita. El empleado ya tiene otra cita en esa fecha y hora.");
         }
-        return response.json();
+        return response.json();//Convierte la cita actualizada a un objeto JavaScript
     })
+
+    //Se ejecuta si la actualización fue correcta
     .then(()=>{
         cancelarEdicion();
         cargarCitas();
@@ -374,15 +387,16 @@ function actualizarCita(){
 }
 
 function eliminarCita(id){
-    fetch(`${API_CITAS}/${id}`,{
+    fetch(`${API_CITAS}/${id}`,{// Hace una petición delete al backend
         method:"DELETE"
     })
-    .then(response=>{
+    .then(response=>{//Se ejecuta cuando responde el servidor
         if(!response.ok){
             throw new Error();
         }
     })
     .then(()=>{
+    //Si la eliminación fue correcta:
         cargarCitas();
         mostrarAlerta("✓ Cita eliminada correctamente.","success");
     })
@@ -392,8 +406,9 @@ function eliminarCita(id){
     });
 }
 
+//Devuelve el formulario a su estado inicial
 function cancelarEdicion(){
-    citaEditandoId=null;
+    citaEditandoId=null;//ya no se está editando ninguna cita
     formularioCita.reset();
     limpiarSelectores();
 
@@ -409,8 +424,9 @@ function limpiarSelectores(){
     selectorServicios.removeActiveItems();
 }
 
+//Recoge todos los datos introducidos por el usuario
 function obtenerDatosFormulario(){
-    return{
+    return{//Crea un objeto con los datos del formulario
         fechaHora:inputFechaHora.value,
         estado:selectEstado.value,
         clienteId:Number(selectCliente.value),
@@ -428,12 +444,13 @@ function buscarCitas(){
         return;
     }
 
-    fetch(API_CITAS)
+    fetch(API_CITAS)//Obtiene todas las citas del backend.
     .then(response=>response.json())
     .then(citas=>{
+    //filter() crea un nuevo array solo con las citas que cumplen la condición
         const citasFiltradas=citas.filter(cita=>{
-            if(tipo==="id"){
-                return String(cita.id)===valor;
+            if(tipo==="id"){//Si el usuario ha elegido buscar por id:
+                return String(cita.id)===valor;//Convierte el id a texto y compara
             }
 
             if(tipo==="estado"){
@@ -442,7 +459,7 @@ function buscarCitas(){
 
             if(tipo==="cliente"){
                 return cita.cliente&&cita.cliente.nombre.toLowerCase().includes(valor);
-            }
+            }//Primero comprueba que exista un cliente. Después busca si el nombre contiene el texto escrito.
 
             if(tipo==="empleado"){
                 return cita.empleado&&cita.empleado.nombre.toLowerCase().includes(valor);
@@ -451,10 +468,11 @@ function buscarCitas(){
             return false;
         });
 
-        citasActuales=citasFiltradas;
-        paginaActual=1;
-        mostrarCitasPaginadas();
+        citasActuales=citasFiltradas;//Guarda las citas encontradas
+        paginaActual=1;//La búsqueda siempre empieza en la primera página
+        mostrarCitasPaginadas();//Muestra únicamente las citas encontradas
 
+        //Si no se encontró ninguna:
         if(citasFiltradas.length===0){
             mostrarAlerta("⚠ No se encontraron citas.","warning");
         }
@@ -465,6 +483,7 @@ function buscarCitas(){
     });
 }
 
+//Convierte una fecha del backend en un formato más legible
 function formatearFecha(fechaHora){
     if(!fechaHora){
         return "";
@@ -472,7 +491,7 @@ function formatearFecha(fechaHora){
 
     const fecha=new Date(fechaHora);
 
-    return fecha.toLocaleString("es-ES",{
+    return fecha.toLocaleString("es-ES",{ //Convierte la fecha al formato español.
         dateStyle:"short",
         timeStyle:"short"
     });
