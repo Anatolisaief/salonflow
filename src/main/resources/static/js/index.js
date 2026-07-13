@@ -1,3 +1,4 @@
+//controla el panel principal de SalonFlow
 const API_CITAS="http://localhost:8080/citas";
 const tablaProximasCitas=document.getElementById("tablaProximasCitas");
 const API_PRODUCTOS="http://localhost:8080/productos";
@@ -18,27 +19,27 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function cargarTotal(url, elementoId) {
-    fetch(url)
-        .then(response => response.json())
+    fetch(url) //Hace una petición GET al backend
+        .then(response => response.json()) //Convierte la respuesta JSON en un array de JavaScript
         .then(datos => {
             document.getElementById(elementoId).textContent = datos.length;
-        })
+        })//Cuenta cuántos elementos contiene el array y coloca ese número en el HTML
         .catch(error => {
             console.error("Error cargando datos:", error);
         });
 }
 
 function cargarProximasCitas(){
-    fetch(API_CITAS)
+    fetch(API_CITAS)//Obtiene todas las citas
     .then(response=>response.json())
     .then(citas=>{
         console.log(citas);
-        const ahora=new Date();
-        const proximas=citas
-            .filter(cita=>new Date(cita.fechaHora)>=ahora)
-            .sort((a,b)=>new Date(a.fechaHora)-new Date(b.fechaHora))
-            .slice(0,5);
-        mostrarProximasCitas(proximas);
+        const ahora=new Date();//Crea un objeto con la fecha y hora actuales.
+        const proximas=citas //Empieza una cadena para filtrar y ordenar las citas
+            .filter(cita=>new Date(cita.fechaHora)>=ahora) //Se queda solo con citas cuya fecha sea actual o futura
+            .sort((a,b)=>new Date(a.fechaHora)-new Date(b.fechaHora)) //Ordena las citas de la más cercana a la más lejana.
+            .slice(0,5); //Se queda únicamente con las primeras 5 citas.
+        mostrarProximasCitas(proximas); //Envía esas cinco citas a la función que las pinta en la tabla
     })
     .catch(error=>{
         console.error("Error al cargar próximas citas:",error);
@@ -47,7 +48,7 @@ function cargarProximasCitas(){
 
 function mostrarProximasCitas(citas){
     tablaProximasCitas.innerHTML="";
-    citas.forEach(cita=>{
+    citas.forEach(cita=>{ //Recorre cada cita
         const fila=document.createElement("tr");
         fila.innerHTML=`
             <td>${formatearFecha(cita.fechaHora)}</td>
@@ -64,7 +65,7 @@ function formatearFecha(fechaHora){
     if(!fechaHora){
         return "";
     }
-    const fecha=new Date(fechaHora);
+    const fecha=new Date(fechaHora);//Convierte el texto recibido en una fecha de JavaScript.
     return fecha.toLocaleString("es-ES",{
         dateStyle:"short",
         timeStyle:"short"
@@ -73,13 +74,13 @@ function formatearFecha(fechaHora){
 
 function cargarProductosStockBajo(){
 
-    fetch(API_PRODUCTOS)
+    fetch(API_PRODUCTOS)//Obtiene todos los productos
     .then(response=>response.json())
     .then(productos=>{
 
         const stockBajo=productos
-            .filter(producto=>producto.stock<=5)
-            .sort((a,b)=>a.stock-b.stock);
+            .filter(producto=>producto.stock<=5)//Se queda solo con productos cuyo stock sea 5 o menos
+            .sort((a,b)=>a.stock-b.stock);//Los ordena de menor a mayor stock.
 
         mostrarProductosStockBajo(stockBajo);
 
@@ -93,17 +94,13 @@ function cargarProductosStockBajo(){
 function mostrarProductosStockBajo(productos){
 
     tablaStockBajo.innerHTML="";
-
     productos.forEach(producto=>{
-
         const fila=document.createElement("tr");
-
         fila.innerHTML=`
             <td>${producto.nombre}</td>
             <td>${producto.marca}</td>
             <td>${crearBadgeStock(producto.stock)}</td>
         `;
-
         tablaStockBajo.appendChild(fila);
 
     });
@@ -117,7 +114,7 @@ function cargarPromocionesActivas(){
     .then(promociones=>{
         const hoy=new Date();
         const activas=promociones.filter(promocion=>{
-
+            //Convierte las fechas de inicio y fin en objetos Date.
             const inicio=new Date(promocion.fechaInicio);
             const fin=new Date(promocion.fechaFin);
             return inicio<=hoy&&fin>=hoy;
