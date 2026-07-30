@@ -12,6 +12,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 import org.springframework.http.HttpMethod;
 
@@ -55,10 +61,37 @@ public class SecurityConfig{
         return config.getAuthenticationManager();
     }
 
+    //Este código permite que Angular local se comunique con Spring Boot. setAllowCredentials(true)
+    // es necesario porque vamos a trabajar con una cookie de sesión.
+    // Spring Security puede integrar esta configuración mediante un CorsConfigurationSource.
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(){
+        CorsConfiguration configuration=new CorsConfiguration();
+
+        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "OPTIONS"
+        ));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source=
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**",configuration);
+
+        return source;
+    }
+
     //la configuración principal de seguridad web.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http
+                .cors(cors->{})
                 .csrf(csrf->csrf.disable())//Desactiva CSRF
                 .authorizeHttpRequests(auth->auth //configura qué rutas son públicas y cuáles necesitan login
                         .requestMatchers(
