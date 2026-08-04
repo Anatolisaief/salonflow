@@ -1,0 +1,41 @@
+<main class="container my-5">
+
+  <a routerLink="/clientes" class="btn btn-secondary mb-4">
+    Volver
+  </a>
+
+  @if(error()){
+    <div class="alert alert-danger">
+      No se ha podido cargar el cliente.
+    </div>
+  }
+
+  @if(cliente();as clienteActual){
+    <h1 class="mb-4">{{ clienteActual.nombre }}</h1>
+
+    <div class="card">
+      <div class="card-header">
+        Ficha del cliente
+      </div>
+
+      <div class="card-body">
+        <p><strong>ID:</strong> {{ clienteActual.id }}</p>
+        <p><strong>Teléfono:</strong> {{ clienteActual.telefono }}</p>
+        <p><strong>Email:</strong> {{ clienteActual.email }}</p>
+        <p>
+          <strong>Fecha de nacimiento:</strong>
+          {{ clienteActual.fechaNacimiento || '-' }}
+        </p>
+        <p>
+          <strong>Alergias:</strong>
+          {{ clienteActual.alergias || 'Sin información' }}
+        </p>
+        <p>
+          <strong>Observaciones:</strong>
+          {{ clienteActual.observaciones || 'Sin observaciones' }}
+        </p>
+      </div>
+    </div>
+  }
+
+</main>

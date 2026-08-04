@@ -1,0 +1,292 @@
+<main class="container my-5">
+
+  <h1 class="mb-4">Servicios</h1>
+
+  @if(mensaje()){
+    <div class="alert alert-{{ tipoAlerta() }} alert-dismissible fade show">
+      {{ mensaje() }}
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="mensaje.set(null)">
+      </button>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header">
+      {{ servicioEditandoId()===null ? 'Crear servicio' : 'Editar servicio' }}
+    </div>
+
+    <div class="card-body">
+
+      <form
+        (ngSubmit)="guardarServicio()"
+        #formServicio="ngForm">
+
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label for="nombreServicio" class="form-label">
+              Nombre
+            </label>
+
+            <input
+              id="nombreServicio"
+              name="nombreServicio"
+              type="text"
+              class="form-control"
+              [(ngModel)]="nuevoServicio.nombre"
+              minlength="2"
+              maxlength="100"
+              required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="precioServicio" class="form-label">
+              Precio
+            </label>
+
+            <input
+              id="precioServicio"
+              name="precioServicio"
+              type="number"
+              class="form-control"
+              [(ngModel)]="nuevoServicio.precio"
+              min="0.01"
+              max="9999"
+              step="0.01"
+              required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="duracionServicio" class="form-label">
+              Duración en minutos
+            </label>
+
+            <input
+              id="duracionServicio"
+              name="duracionServicio"
+              type="number"
+              class="form-control"
+              [(ngModel)]="nuevoServicio.duracion"
+              min="1"
+              max="480"
+              step="1"
+              required>
+          </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+
+          @if(servicioEditandoId()!==null){
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="cancelarEdicion()">
+              Cancelar edición
+            </button>
+          }
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="formServicio.invalid">
+            {{ servicioEditandoId()===null
+              ? 'Crear servicio'
+              : 'Guardar cambios' }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div class="card mt-5">
+    <div class="card-header">
+      Buscar servicios
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+
+        <div class="col-md-3">
+          <label for="tipoBusquedaServicio" class="form-label">
+            Buscar por
+          </label>
+
+          <select
+            id="tipoBusquedaServicio"
+            class="form-select"
+            [(ngModel)]="tipoBusqueda">
+            <option value="nombre">Nombre</option>
+            <option value="precio">Precio máximo</option>
+            <option value="duracion">Duración máxima</option>
+            <option value="id">ID</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="textoBusquedaServicio" class="form-label">
+            Valor de búsqueda
+          </label>
+
+          <input
+            id="textoBusquedaServicio"
+            type="text"
+            class="form-control"
+            [(ngModel)]="textoBusqueda"
+            (keyup.enter)="buscarServicios()"
+            placeholder="Ej: Corte, 30, 60 o 5">
+        </div>
+
+        <div class="col-md-3">
+
+          <button
+            type="button"
+            class="btn btn-filtro w-100 mb-2"
+            (click)="buscarServicios()">
+            Buscar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-mostrar w-100"
+            (click)="mostrarTodos()">
+            Mostrar todos
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-5">
+    <div class="card-header">
+      Lista de servicios
+    </div>
+
+    <div class="card-body">
+
+      @if(serviciosFiltrados().length===0){
+        <p>No hay servicios.</p>
+      }
+      @else{
+        <div class="table-responsive">
+          <table class="table table-striped">
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Duración</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for(servicio of serviciosPagina();track servicio.id){
+                <tr>
+                  <td>{{ servicio.id }}</td>
+                  <td>{{ servicio.nombre }}</td>
+                  <td>{{ servicio.precio.toFixed(2) }} €</td>
+                  <td>{{ servicio.duracion }} min</td>
+
+                  <td>
+                    <div class="d-flex gap-2">
+
+                      <button
+                        type="button"
+                        class="btn btn-editar"
+                        (click)="editarServicio(servicio)">
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-eliminar"
+                        (click)="abrirModalEliminar(servicio.id)">
+                        Eliminar
+                      </button>
+
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2 my-4">
+
+          <button
+            type="button"
+            class="btn-paginacion"
+            [disabled]="paginaActual()===1"
+            (click)="cambiarPagina(paginaActual()-1)">
+            Anterior
+          </button>
+
+          @for(pagina of paginas();track pagina){
+            <button
+              type="button"
+              class="btn-paginacion"
+              [class.activo]="pagina===paginaActual()"
+              (click)="cambiarPagina(pagina)">
+              {{ pagina }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="btn-paginacion"
+            [disabled]="paginaActual()===totalPaginas()"
+            (click)="cambiarPagina(paginaActual()+1)">
+            Siguiente
+          </button>
+
+        </div>
+      }
+
+    </div>
+  </div>
+
+</main>
+
+@if(servicioEliminarId()!==null){
+  <div class="modal-angular">
+    <div class="modal-angular-contenido">
+
+      <h5>Eliminar servicio</h5>
+
+      <p>
+        ¿Seguro que quieres eliminar este servicio?
+      </p>
+
+      <div class="d-flex justify-content-end gap-2">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cerrarModalEliminar()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="confirmarEliminar()">
+          Eliminar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+}

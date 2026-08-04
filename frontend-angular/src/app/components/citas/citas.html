@@ -1,0 +1,290 @@
+<main class="container my-5">
+
+    <h1 class="mb-4">Citas</h1>
+
+    @if(mensaje()){
+    <div class="alert alert-{{ tipoAlerta() }} alert-dismissible fade show">
+        {{ mensaje() }}
+
+        <button type="button" class="btn-close" (click)="mensaje.set(null)">
+        </button>
+    </div>
+    }
+
+    <div class="card">
+        <div class="card-header">
+            {{ citaEditandoId()===null ? 'Crear cita' : 'Editar cita' }}
+        </div>
+
+        <div class="card-body">
+
+            <form (ngSubmit)="guardarCita()" #formCita="ngForm">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label for="fechaHora" class="form-label">
+                            Fecha y hora
+                        </label>
+
+                        <input id="fechaHora" name="fechaHora" type="datetime-local" class="form-control"
+                            [(ngModel)]="nuevaCita.fechaHora" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="estado" class="form-label">
+                            Estado
+                        </label>
+
+                        <select id="estado" name="estado" class="form-select" [(ngModel)]="nuevaCita.estado" required>
+                            <option value="PENDIENTE">PENDIENTE</option>
+                            <option value="CONFIRMADA">CONFIRMADA</option>
+                            <option value="CANCELADA">CANCELADA</option>
+                            <option value="REALIZADA">REALIZADA</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="clienteId" class="form-label">
+                            Cliente
+                        </label>
+
+                        <select id="clienteId" name="clienteId" class="form-select" [(ngModel)]="nuevaCita.clienteId"
+                            required>
+                            <option [ngValue]="0">
+                                Selecciona un cliente
+                            </option>
+
+                            @for(cliente of clientes();track cliente.id){
+                            <option [ngValue]="cliente.id">
+                                {{ cliente.nombre }} - {{ cliente.telefono }}
+                            </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="empleadoId" class="form-label">
+                            Empleado
+                        </label>
+
+                        <select id="empleadoId" name="empleadoId" class="form-select" [(ngModel)]="nuevaCita.empleadoId"
+                            required>
+                            <option [ngValue]="0">
+                                Selecciona un empleado
+                            </option>
+
+                            @for(empleado of empleados();track empleado.id){
+                            <option [ngValue]="empleado.id">
+                                {{ empleado.nombre }} - {{ empleado.cargo }}
+                            </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="servicioId" class="form-label">
+                            Servicio
+                        </label>
+
+                        <select id="servicioId" name="servicioId" class="form-select" [(ngModel)]="nuevaCita.servicioId"
+                            required>
+                            <option [ngValue]="0">
+                                Selecciona un servicio
+                            </option>
+
+                            @for(servicio of servicios();track servicio.id){
+                            <option [ngValue]="servicio.id">
+                                {{ servicio.nombre }} - {{ servicio.precio.toFixed(2) }} €
+                            </option>
+                            }
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+
+                    @if(citaEditandoId()!==null){
+                    <button type="button" class="btn btn-secondary" (click)="cancelarEdicion()">
+                        Cancelar edición
+                    </button>
+                    }
+
+                    <button type="submit" class="btn btn-primary" [disabled]="formCita.invalid">
+                        {{ citaEditandoId()===null
+                        ? 'Crear cita'
+                        : 'Guardar cambios' }}
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card mt-5">
+        <div class="card-header">
+            Buscar citas
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+                    <label for="tipoBusquedaCita" class="form-label">
+                        Buscar por
+                    </label>
+
+                    <select id="tipoBusquedaCita" class="form-select" [(ngModel)]="tipoBusqueda">
+                        <option value="estado">Estado</option>
+                        <option value="cliente">Cliente</option>
+                        <option value="empleado">Empleado</option>
+                        <option value="id">ID</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="textoBusquedaCita" class="form-label">
+                        Valor de búsqueda
+                    </label>
+
+                    <input id="textoBusquedaCita" type="text" class="form-control" [(ngModel)]="textoBusqueda"
+                        (keyup.enter)="buscarCitas()" placeholder="Ej: PENDIENTE, Ana o 1">
+                </div>
+
+                <div class="col-md-3">
+
+                    <button type="button" class="btn btn-filtro w-100 mb-2" (click)="buscarCitas()">
+                        Buscar
+                    </button>
+
+                    <button type="button" class="btn btn-mostrar w-100" (click)="mostrarTodas()">
+                        Mostrar todas
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-5">
+        <div class="card-header">
+            Lista de citas
+        </div>
+
+        <div class="card-body">
+
+            @if(citasFiltradas().length===0){
+            <p>No hay citas.</p>
+            }
+            @else{
+            <div class="table-responsive">
+
+                <table class="table table-striped">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha y hora</th>
+                            <th>Estado</th>
+                            <th>Cliente</th>
+                            <th>Empleado</th>
+                            <th>Servicio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for(cita of citasPagina();track cita.id){
+                        <tr>
+                            <td>{{ cita.id }}</td>
+
+                            <td>
+                                {{ formatearFecha(cita.fechaHora) }}
+                            </td>
+
+                            <td>
+                                <span class="badge-salon" [ngClass]="claseEstado(cita.estado)">
+                                    {{ cita.estado }}
+                                </span>
+                            </td>
+
+                            <td>{{ cita.cliente.nombre }}</td>
+                            <td>{{ cita.empleado.nombre }}</td>
+                            <td>{{ cita.servicio.nombre }}</td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    <button type="button" class="btn btn-editar" (click)="editarCita(cita)">
+                                        Editar
+                                    </button>
+
+                                    <button type="button" class="btn btn-eliminar"
+                                        (click)="abrirModalEliminar(cita.id)">
+                                        Eliminar
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 my-4">
+
+                <button type="button" class="btn-paginacion" [disabled]="paginaActual()===1"
+                    (click)="cambiarPagina(paginaActual()-1)">
+                    Anterior
+                </button>
+
+                @for(pagina of paginas();track pagina){
+                <button type="button" class="btn-paginacion" [class.activo]="pagina===paginaActual()"
+                    (click)="cambiarPagina(pagina)">
+                    {{ pagina }}
+                </button>
+                }
+
+                <button type="button" class="btn-paginacion" [disabled]="paginaActual()===totalPaginas()"
+                    (click)="cambiarPagina(paginaActual()+1)">
+                    Siguiente
+                </button>
+
+            </div>
+            }
+
+        </div>
+    </div>
+
+</main>
+
+@if(citaEliminarId()!==null){
+<div class="modal-angular">
+    <div class="modal-angular-contenido">
+
+        <h5>Eliminar cita</h5>
+
+        <p>
+            ¿Seguro que quieres eliminar esta cita?
+        </p>
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <button type="button" class="btn btn-secondary" (click)="cerrarModalEliminar()">
+                Cancelar
+            </button>
+
+            <button type="button" class="btn btn-danger" (click)="confirmarEliminar()">
+                Eliminar
+            </button>
+
+        </div>
+
+    </div>
+</div>
+}

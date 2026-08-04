@@ -1,0 +1,8 @@
+.boton-usuario{
+  border:0;
+  background:transparent;
+}
+
+.nav-link.active{
+  font-weight:700;
+}

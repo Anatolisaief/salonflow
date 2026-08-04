@@ -1,0 +1,247 @@
+<main class="container my-5">
+
+  <h1 class="mb-4">Empleados</h1>
+
+  @if(mensaje()){
+    <div class="alert alert-{{ tipoAlerta() }} alert-dismissible fade show">
+      {{ mensaje() }}
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="mensaje.set(null)">
+      </button>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header">
+      {{ empleadoEditandoId()===null ? 'Crear empleado' : 'Editar empleado' }}
+    </div>
+
+    <div class="card-body">
+
+      <form
+        (ngSubmit)="guardarEmpleado()"
+        #formEmpleado="ngForm">
+
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label for="nombreEmpleado" class="form-label">
+              Nombre
+            </label>
+
+            <input
+              id="nombreEmpleado"
+              name="nombreEmpleado"
+              type="text"
+              class="form-control"
+              [(ngModel)]="nuevoEmpleado.nombre"
+              minlength="2"
+              maxlength="50"
+              required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="cargoEmpleado" class="form-label">
+              Cargo
+            </label>
+
+            <input
+              id="cargoEmpleado"
+              name="cargoEmpleado"
+              type="text"
+              class="form-control"
+              [(ngModel)]="nuevoEmpleado.cargo"
+              minlength="2"
+              maxlength="50"
+              required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="horaInicioEmpleado" class="form-label">
+              Hora inicio
+            </label>
+
+            <input
+              id="horaInicioEmpleado"
+              name="horaInicioEmpleado"
+              type="time"
+              class="form-control"
+              [(ngModel)]="nuevoEmpleado.horaInicio"
+              required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="horaFinEmpleado" class="form-label">
+              Hora fin
+            </label>
+
+            <input
+              id="horaFinEmpleado"
+              name="horaFinEmpleado"
+              type="time"
+              class="form-control"
+              [(ngModel)]="nuevoEmpleado.horaFin"
+              required>
+          </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+
+          @if(empleadoEditandoId()!==null){
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="cancelarEdicion()">
+              Cancelar edición
+            </button>
+          }
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="formEmpleado.invalid">
+            {{ empleadoEditandoId()===null
+              ? 'Crear empleado'
+              : 'Guardar cambios' }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div class="card mt-5">
+    <div class="card-header">
+      Lista de empleados
+    </div>
+
+    <div class="card-body">
+
+      @if(empleados().length===0){
+        <p>No hay empleados.</p>
+      }
+      @else{
+        <div class="table-responsive">
+
+          <table class="table table-striped">
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Cargo</th>
+                <th>Horario</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for(empleado of empleadosPagina();track empleado.id){
+                <tr>
+                  <td>{{ empleado.id }}</td>
+                  <td>{{ empleado.nombre }}</td>
+                  <td>{{ empleado.cargo }}</td>
+                  <td>
+                    {{ formatearHora(empleado.horaInicio) }}
+                    -
+                    {{ formatearHora(empleado.horaFin) }}
+                  </td>
+
+                  <td>
+                    <div class="d-flex gap-2">
+
+                      <button
+                        type="button"
+                        class="btn btn-editar"
+                        (click)="editarEmpleado(empleado)">
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-eliminar"
+                        (click)="abrirModalEliminar(empleado.id)">
+                        Eliminar
+                      </button>
+
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2 my-4">
+
+          <button
+            type="button"
+            class="btn-paginacion"
+            [disabled]="paginaActual()===1"
+            (click)="cambiarPagina(paginaActual()-1)">
+            Anterior
+          </button>
+
+          @for(pagina of paginas();track pagina){
+            <button
+              type="button"
+              class="btn-paginacion"
+              [class.activo]="pagina===paginaActual()"
+              (click)="cambiarPagina(pagina)">
+              {{ pagina }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="btn-paginacion"
+            [disabled]="paginaActual()===totalPaginas()"
+            (click)="cambiarPagina(paginaActual()+1)">
+            Siguiente
+          </button>
+
+        </div>
+      }
+
+    </div>
+  </div>
+
+</main>
+
+@if(empleadoEliminarId()!==null){
+  <div class="modal-angular">
+    <div class="modal-angular-contenido">
+
+      <h5>Eliminar empleado</h5>
+
+      <p>
+        ¿Seguro que quieres eliminar este empleado?
+      </p>
+
+      <div class="d-flex justify-content-end gap-2">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cerrarModalEliminar()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="confirmarEliminar()">
+          Eliminar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+}

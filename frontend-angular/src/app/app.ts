@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
-import { Clientes } from './components/clientes/clientes';
+import {Component} from '@angular/core';
+import {RouterOutlet} from '@angular/router';
+import {Navbar} from './components/navbar/navbar';
 
 @Component({
-  selector: 'app-root',
-  imports: [Clientes],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  selector:'app-root',
+  imports:[RouterOutlet,Navbar],
+  templateUrl:'./app.html',
+  styleUrl:'./app.css'
 })
-export class App {}
+export class App{}

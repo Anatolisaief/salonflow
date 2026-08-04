@@ -7,3 +7,5 @@ export interface Cliente{
     alergias:string | null;
     observaciones:string | null;
 }
+
+export type ClienteFormulario=Omit<Cliente,'id'>;
