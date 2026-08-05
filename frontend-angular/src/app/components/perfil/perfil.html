@@ -1,1 +1,45 @@
-<p>perfil works!</p>
+<main class="container my-5">
+
+    <h1 class="titulo-pagina">Mi perfil</h1>
+
+    <div class="card mt-4">
+
+        <div class="card-header">
+            Datos de la cuenta
+        </div>
+
+        <div class="card-body">
+
+            @if(perfil();as p){
+
+                <p>
+                    <strong>Usuario:</strong>
+                    {{p.username}}
+                </p>
+
+                <p>
+                    <strong>Rol:</strong>
+                    {{p.rol}}
+                </p>
+
+                <p>
+                    <strong>Nombre mostrado:</strong>
+                    {{p.nombreMostrado}}
+                </p>
+
+                <p>
+                    <strong>Empleado asociado:</strong>
+                    {{p.empleadoNombre || 'Sin empleado asociado'}}
+                </p>
+
+            }@else{
+
+                <p>Cargando perfil...</p>
+
+            }
+
+        </div>
+
+    </div>
+
+</main>

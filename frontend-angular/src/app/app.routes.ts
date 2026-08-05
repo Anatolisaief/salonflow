@@ -7,7 +7,7 @@ import {Servicios} from './components/servicios/servicios';
 import {Productos} from './components/productos/productos';
 import {Promociones} from './components/promociones/promociones';
 import {Usuarios} from './components/usuarios/usuarios';
-import {Perfil} from './components/perfil/perfil';
+import {PerfilComponent} from './components/perfil/perfil';
 
 export const routes:Routes=[
   {
@@ -48,9 +48,9 @@ export const routes:Routes=[
     component:Usuarios
   },
   {
-    path:'perfil',
-    component:Perfil
-  },
+  path:'perfil',
+  component:PerfilComponent
+},
   {
     path:'**',
     redirectTo:'clientes'

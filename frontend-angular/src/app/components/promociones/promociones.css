@@ -1,0 +1,29 @@
+.selector-servicios{
+  max-height:320px;
+  overflow-y:auto;
+  border:1px solid #f1cec2;
+  border-radius:10px;
+  background:#fff;
+}
+
+.servicio-opcion{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 14px;
+  cursor:pointer;
+  border-bottom:1px solid #eee;
+}
+
+.servicio-opcion:last-child{
+  border-bottom:0;
+}
+
+.servicio-opcion:hover{
+  background:#fff3ee;
+}
+
+.servicio-opcion input{
+  width:17px;
+  height:17px;
+}

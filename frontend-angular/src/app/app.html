@@ -1,7 +1,13 @@
-<app-navbar></app-navbar>
+<div class="d-flex flex-column min-vh-100">
 
-<router-outlet></router-outlet>
+  <app-navbar></app-navbar>
 
-<footer class="bg-dark text-white text-center py-3 mt-5">
-  © 2026 SalonFlow
-</footer>
+  <main class="flex-grow-1">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="bg-dark text-white text-center py-3">
+    © 2026 SalonFlow
+  </footer>
+
+</div>

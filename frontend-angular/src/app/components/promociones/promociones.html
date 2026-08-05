@@ -1,1 +1,230 @@
-<p>promociones works!</p>
+<main class="container my-5">
+
+    <h1 class="mb-4">Promociones</h1>
+
+    @if(mensaje()){
+    <div class="alert alert-{{ tipoAlerta() }} alert-dismissible fade show">
+        {{ mensaje() }}
+
+        <button type="button" class="btn-close" (click)="mensaje.set(null)">
+        </button>
+    </div>
+    }
+
+    <div class="card">
+        <div class="card-header">
+            {{ promocionEditandoId()===null
+            ? 'Crear promoción'
+            : 'Editar promoción' }}
+        </div>
+
+        <div class="card-body">
+
+            <form (ngSubmit)="guardarPromocion()" #formPromocion="ngForm">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label for="nombrePromocion" class="form-label">
+                            Nombre
+                        </label>
+
+                        <input id="nombrePromocion" name="nombrePromocion" type="text" class="form-control"
+                            [(ngModel)]="nuevaPromocion.nombre" minlength="2" maxlength="100" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="descuentoPromocion" class="form-label">
+                            Descuento (%)
+                        </label>
+
+                        <input id="descuentoPromocion" name="descuentoPromocion" type="number" class="form-control"
+                            [(ngModel)]="nuevaPromocion.descuento" min="0.01" max="100" step="0.01" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="fechaInicioPromocion" class="form-label">
+                            Fecha inicio
+                        </label>
+
+                        <input id="fechaInicioPromocion" name="fechaInicioPromocion" type="date" class="form-control"
+                            [(ngModel)]="nuevaPromocion.fechaInicio" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="fechaFinPromocion" class="form-label">
+                            Fecha fin
+                        </label>
+
+                        <input id="fechaFinPromocion" name="fechaFinPromocion" type="date" class="form-control"
+                            [(ngModel)]="nuevaPromocion.fechaFin" required>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label for="descripcionPromocion" class="form-label">
+                            Descripción
+                        </label>
+
+                        <textarea id="descripcionPromocion" name="descripcionPromocion" class="form-control" rows="3"
+                            [(ngModel)]="nuevaPromocion.descripcion" minlength="5" maxlength="255" required>
+            </textarea>
+                    </div>
+
+                    <div class="col-12 mb-3">
+
+                        <label class="form-label">
+                            Servicios
+                        </label>
+
+                        <div class="selector-servicios">
+                            @for(servicio of servicios();track servicio.id){
+                            <label class="servicio-opcion">
+                                <input type="checkbox" [checked]="servicioSeleccionado(servicio.id)"
+                                    (change)="cambiarServicio(servicio.id,$event)">
+
+                                <span>
+                                    {{ servicio.nombre }} - {{ servicio.precio.toFixed(2) }} €
+                                </span>
+                            </label>
+                            }
+                        </div>
+
+                        <div class="form-text">
+                            Selecciona uno o varios servicios para la promoción.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+
+                    @if(promocionEditandoId()!==null){
+                    <button type="button" class="btn btn-secondary" (click)="cancelarEdicion()">
+                        Cancelar edición
+                    </button>
+                    }
+
+                    <button type="submit" class="btn btn-primary" [disabled]="formPromocion.invalid">
+                        {{ promocionEditandoId()===null
+                        ? 'Crear promoción'
+                        : 'Guardar cambios' }}
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card mt-5">
+        <div class="card-header">
+            Lista de promociones
+        </div>
+
+        <div class="card-body">
+
+            @if(promociones().length===0){
+            <p>No hay promociones.</p>
+            }
+            @else{
+            <div class="table-responsive">
+
+                <table class="table table-striped">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Inicio</th>
+                            <th>Fin</th>
+                            <th>Descuento</th>
+                            <th>Servicios</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for(promocion of promocionesPagina();track promocion.id){
+                        <tr>
+                            <td>{{ promocion.id }}</td>
+                            <td>{{ promocion.nombre }}</td>
+                            <td>{{ promocion.descripcion }}</td>
+                            <td>{{ promocion.fechaInicio }}</td>
+                            <td>{{ promocion.fechaFin }}</td>
+                            <td>{{ promocion.descuento }} %</td>
+                            <td>{{ nombresServicios(promocion) }}</td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    <button type="button" class="btn btn-editar" (click)="editarPromocion(promocion)">
+                                        Editar
+                                    </button>
+
+                                    <button type="button" class="btn btn-eliminar"
+                                        (click)="abrirModalEliminar(promocion.id)">
+                                        Eliminar
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 my-4">
+
+                <button type="button" class="btn-paginacion" [disabled]="paginaActual()===1"
+                    (click)="cambiarPagina(paginaActual()-1)">
+                    Anterior
+                </button>
+
+                @for(pagina of paginas();track pagina){
+                <button type="button" class="btn-paginacion" [class.activo]="pagina===paginaActual()"
+                    (click)="cambiarPagina(pagina)">
+                    {{ pagina }}
+                </button>
+                }
+
+                <button type="button" class="btn-paginacion" [disabled]="paginaActual()===totalPaginas()"
+                    (click)="cambiarPagina(paginaActual()+1)">
+                    Siguiente
+                </button>
+
+            </div>
+            }
+
+        </div>
+    </div>
+
+</main>
+
+@if(promocionEliminarId()!==null){
+<div class="modal-angular">
+    <div class="modal-angular-contenido">
+
+        <h5>Eliminar promoción</h5>
+
+        <p>
+            ¿Seguro que quieres eliminar esta promoción?
+        </p>
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <button type="button" class="btn btn-secondary" (click)="cerrarModalEliminar()">
+                Cancelar
+            </button>
+
+            <button type="button" class="btn btn-danger" (click)="confirmarEliminar()">
+                Eliminar
+            </button>
+
+        </div>
+    </div>
+</div>
+}
