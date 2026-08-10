@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -95,10 +96,11 @@ public class SecurityConfig{
                 .csrf(csrf->csrf.disable())//Desactiva CSRF
                 .authorizeHttpRequests(auth->auth //configura qué rutas son públicas y cuáles necesitan login
                         .requestMatchers(
+                                "/login",
+                                "/login.html",
                                 "/css/**",
                                 "/js/**",
                                 "/img/**",
-                                "/login.html",
                                 "/acceso-denegado.html"
                         ).permitAll()
 
@@ -125,15 +127,23 @@ public class SecurityConfig{
 
                 //Activa login con formulario
                 .formLogin(form->form
-                        .loginPage("/login.html")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/index.html",true)//Si el login es correcto, manda siempre a:
-                        .failureUrl("/login.html?error")//Si el login falla, vuelve a:
+
+                        .successHandler((request,response,authentication)->{
+                            response.setStatus(HttpStatus.OK.value());
+                        })
+
+                        .failureHandler((request,response,exception)->{
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        })
+
                         .permitAll()
                 )
                 .logout(logout->logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login.html?logout")
+                        .logoutSuccessHandler((request,response,authentication)->{
+                            response.setStatus(HttpStatus.OK.value());
+                        })
                         .permitAll()
                 );
 

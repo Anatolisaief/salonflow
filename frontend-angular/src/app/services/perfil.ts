@@ -16,8 +16,7 @@ export class PerfilService{
     
 obtenerPerfil(): Observable<PerfilResponse> {
         return this.http.get<PerfilResponse>(
-            this.apiUrl,
-            {withCredentials:true}
+            this.apiUrl
         );
     }
 }

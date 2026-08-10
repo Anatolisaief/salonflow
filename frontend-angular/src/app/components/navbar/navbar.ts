@@ -1,6 +1,6 @@
 import {Component,inject,OnInit,signal} from '@angular/core';
-import {RouterLink,RouterLinkActive} from '@angular/router';
-import {HttpClient} from '@angular/common/http';
+import {Router,RouterLink,RouterLinkActive} from '@angular/router';
+import {AuthService} from '../../services/auth';
 
 interface UsuarioActual{
   nombreMostrado:string;
@@ -14,7 +14,8 @@ interface UsuarioActual{
   styleUrl:'./navbar.css'
 })
 export class Navbar implements OnInit{
-  private http=inject(HttpClient);
+  private authService=inject(AuthService);
+  private router=inject(Router);
 
   usuario=signal<UsuarioActual|null>(null);
   menuUsuarioAbierto=signal(false);
@@ -24,10 +25,7 @@ export class Navbar implements OnInit{
   }
 
   cargarUsuario():void{
-    this.http.get<UsuarioActual>(
-      'http://localhost:8080/auth/me',
-      {withCredentials:true}
-    ).subscribe({
+    this.authService.obtenerUsuarioActual().subscribe({
       next:usuario=>this.usuario.set(usuario),
       error:error=>console.error('Error al cargar usuario:',error)
     });
@@ -42,16 +40,15 @@ export class Navbar implements OnInit{
   }
 
   cerrarSesion():void{
-    this.http.post(
-      'http://localhost:8080/logout',
-      {},
-      {withCredentials:true,responseType:'text'}
-    ).subscribe({
+    this.authService.logout().subscribe({
       next:()=>{
-        window.location.href='http://localhost:8080/login.html';
+        this.usuario.set(null);
+        this.cerrarMenuUsuario();
+        this.router.navigate(['/login']);
       },
       error:error=>{
         console.error('Error al cerrar sesión:',error);
+        this.router.navigate(['/login']);
       }
     });
   }

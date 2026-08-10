@@ -13,21 +13,15 @@ export class ServicioService {
   private readonly apiUrl = 'http://localhost:8080/servicios';
 
   getServicios(): Observable<Servicio[]> {
-    return this.http.get<Servicio[]>(this.apiUrl, {
-      withCredentials: true
-    });
+    return this.http.get<Servicio[]>(this.apiUrl);
   }
 
   getServicio(id: number): Observable<Servicio> {
-    return this.http.get<Servicio>(`${this.apiUrl}/${id}`, {
-      withCredentials: true
-    });
+    return this.http.get<Servicio>(`${this.apiUrl}/${id}`);
   }
 
   crearServicio(servicio: ServicioFormulario): Observable<Servicio> {
-    return this.http.post<Servicio>(this.apiUrl, servicio, {
-      withCredentials: true
-    });
+    return this.http.post<Servicio>(this.apiUrl, servicio);
   }
 
   actualizarServicio(
@@ -36,19 +30,13 @@ export class ServicioService {
   ): Observable<Servicio> {
     return this.http.put<Servicio>(
       `${this.apiUrl}/${id}`,
-      servicio,
-      {
-        withCredentials: true
-      }
+      servicio
     );
   }
 
   eliminarServicio(id: number): Observable<void> {
     return this.http.delete<void>(
-      `${this.apiUrl}/${id}`,
-      {
-        withCredentials: true
-      }
+      `${this.apiUrl}/${id}`
     );
   }
 }

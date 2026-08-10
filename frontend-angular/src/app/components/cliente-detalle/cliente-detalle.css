@@ -1,0 +1,22 @@
+h1{
+  color:#ff8a78;
+  background:none;
+  -webkit-background-clip:initial;
+  -webkit-text-fill-color:initial;
+}
+
+.btn-volver{
+  background:#ff8a78;
+  color:white;
+  border:none;
+  border-radius:10px;
+  padding:10px 20px;
+  font-weight:600;
+  transition:0.2s;
+}
+
+.btn-volver:hover{
+  background:#ff7563;
+  color:white;
+  transform:translateY(-1px);
+}

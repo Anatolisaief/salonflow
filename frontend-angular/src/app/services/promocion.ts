@@ -14,15 +14,12 @@ export class PromocionService{
   private readonly apiUrl='http://localhost:8080/promociones';
 
   getPromociones():Observable<Promocion[]>{
-    return this.http.get<Promocion[]>(this.apiUrl,{
-      withCredentials:true
-    });
+    return this.http.get<Promocion[]>(this.apiUrl);
   }
 
   getPromocion(id:number):Observable<Promocion>{
     return this.http.get<Promocion>(
-      `${this.apiUrl}/${id}`,
-      {withCredentials:true}
+      `${this.apiUrl}/${id}`
     );
   }
 
@@ -31,8 +28,7 @@ export class PromocionService{
   ):Observable<Promocion>{
     return this.http.post<Promocion>(
       this.apiUrl,
-      promocion,
-      {withCredentials:true}
+      promocion
     );
   }
 
@@ -42,15 +38,13 @@ export class PromocionService{
   ):Observable<Promocion>{
     return this.http.put<Promocion>(
       `${this.apiUrl}/${id}`,
-      promocion,
-      {withCredentials:true}
+      promocion
     );
   }
 
   eliminarPromocion(id:number):Observable<void>{
     return this.http.delete<void>(
-      `${this.apiUrl}/${id}`,
-      {withCredentials:true}
+      `${this.apiUrl}/${id}`
     );
   }
 }

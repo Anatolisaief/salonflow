@@ -1,13 +1,17 @@
 <div class="d-flex flex-column min-vh-100">
 
-  <app-navbar></app-navbar>
+  @if(router.url!='/login'){
+    <app-navbar></app-navbar>
+  }
 
   <main class="flex-grow-1">
     <router-outlet></router-outlet>
   </main>
 
-  <footer class="bg-dark text-white text-center py-3">
-    © 2026 SalonFlow
-  </footer>
+  @if(router.url!='/login'){
+    <footer class="bg-dark text-white text-center py-3">
+      © 2026 SalonFlow
+    </footer>
+  }
 
 </div>

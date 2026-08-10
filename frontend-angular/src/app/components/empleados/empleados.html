@@ -215,33 +215,45 @@
 </main>
 
 @if(empleadoEliminarId()!==null){
-  <div class="modal-angular">
-    <div class="modal-angular-contenido">
+  <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
 
-      <h5>Eliminar empleado</h5>
+        <div class="modal-header">
+          <h5 class="modal-title">Confirmar eliminación</h5>
 
-      <p>
-        ¿Seguro que quieres eliminar este empleado?
-      </p>
+          <button
+            type="button"
+            class="btn-close"
+            (click)="cerrarModalEliminar()">
+          </button>
+        </div>
 
-      <div class="d-flex justify-content-end gap-2">
+        <div class="modal-body">
+          ¿Seguro que quieres eliminar este empleado?
+        </div>
 
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="cerrarModalEliminar()">
-          Cancelar
-        </button>
+        <div class="modal-footer">
 
-        <button
-          type="button"
-          class="btn btn-danger"
-          (click)="confirmarEliminar()">
-          Eliminar
-        </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cerrarModalEliminar()">
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="confirmarEliminar()">
+            Eliminar
+          </button>
+
+        </div>
 
       </div>
-
     </div>
   </div>
+
+  <div class="modal-backdrop fade show"></div>
 }

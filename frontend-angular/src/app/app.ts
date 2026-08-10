@@ -1,5 +1,5 @@
-import {Component} from '@angular/core';
-import {RouterOutlet} from '@angular/router';
+import {Component,inject} from '@angular/core';
+import {Router,RouterOutlet} from '@angular/router';
 import {Navbar} from './components/navbar/navbar';
 
 @Component({
@@ -8,4 +8,8 @@ import {Navbar} from './components/navbar/navbar';
   templateUrl:'./app.html',
   styleUrl:'./app.css'
 })
-export class App{}
+export class App{
+
+  router=inject(Router);
+
+}

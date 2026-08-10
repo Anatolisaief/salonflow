@@ -264,27 +264,43 @@
 </main>
 
 @if(citaEliminarId()!==null){
-<div class="modal-angular">
-    <div class="modal-angular-contenido">
+  <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
 
-        <h5>Eliminar cita</h5>
+        <div class="modal-header">
+          <h5 class="modal-title">Confirmar eliminación</h5>
 
-        <p>
-            ¿Seguro que quieres eliminar esta cita?
-        </p>
-
-        <div class="d-flex justify-content-end gap-2">
-
-            <button type="button" class="btn btn-secondary" (click)="cerrarModalEliminar()">
-                Cancelar
-            </button>
-
-            <button type="button" class="btn btn-danger" (click)="confirmarEliminar()">
-                Eliminar
-            </button>
-
+          <button
+            type="button"
+            class="btn-close"
+            (click)="cerrarModalEliminar()">
+          </button>
         </div>
 
+        <div class="modal-body">
+          ¿Seguro que quieres eliminar esta cita?
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cerrarModalEliminar()">
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="confirmarEliminar()">
+            Eliminar
+          </button>
+        </div>
+
+      </div>
     </div>
-</div>
+  </div>
+
+  <div class="modal-backdrop fade show"></div>
 }

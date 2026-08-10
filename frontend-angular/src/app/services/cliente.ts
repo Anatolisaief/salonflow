@@ -11,21 +11,15 @@ export class ClienteService{
   private readonly apiUrl='http://localhost:8080/clientes';
 
   getClientes():Observable<Cliente[]>{
-    return this.http.get<Cliente[]>(this.apiUrl,{
-      withCredentials:true
-    });
+    return this.http.get<Cliente[]>(this.apiUrl);
   }
 
   getCliente(id:number):Observable<Cliente>{
-    return this.http.get<Cliente>(`${this.apiUrl}/${id}`,{
-      withCredentials:true
-    });
+    return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
   }
 
   crearCliente(cliente:ClienteFormulario):Observable<Cliente>{
-    return this.http.post<Cliente>(this.apiUrl,cliente,{
-      withCredentials:true
-    });
+    return this.http.post<Cliente>(this.apiUrl,cliente);
   }
 
   actualizarCliente(
@@ -34,16 +28,10 @@ export class ClienteService{
   ):Observable<Cliente>{
     return this.http.put<Cliente>(
       `${this.apiUrl}/${id}`,
-      cliente,
-      {
-        withCredentials:true
-      }
-    );
+      cliente);
   }
 
   eliminarCliente(id:number):Observable<void>{
-    return this.http.delete<void>(`${this.apiUrl}/${id}`,{
-      withCredentials:true
-    });
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

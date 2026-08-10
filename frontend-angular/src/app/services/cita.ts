@@ -11,21 +11,15 @@ export class CitaService{
   private readonly apiUrl='http://localhost:8080/citas';
 
   getCitas():Observable<Cita[]>{
-    return this.http.get<Cita[]>(this.apiUrl,{
-      withCredentials:true
-    });
+    return this.http.get<Cita[]>(this.apiUrl);
   }
 
   getCita(id:number):Observable<Cita>{
-    return this.http.get<Cita>(`${this.apiUrl}/${id}`,{
-      withCredentials:true
-    });
+    return this.http.get<Cita>(`${this.apiUrl}/${id}`);
   }
 
   crearCita(cita:CitaFormulario):Observable<Cita>{
-    return this.http.post<Cita>(this.apiUrl,cita,{
-      withCredentials:true
-    });
+    return this.http.post<Cita>(this.apiUrl,cita);
   }
 
   actualizarCita(
@@ -34,14 +28,11 @@ export class CitaService{
   ):Observable<Cita>{
     return this.http.put<Cita>(
       `${this.apiUrl}/${id}`,
-      cita,
-      {withCredentials:true}
+      cita
     );
   }
 
   eliminarCita(id:number):Observable<void>{
-    return this.http.delete<void>(`${this.apiUrl}/${id}`,{
-      withCredentials:true
-    });
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

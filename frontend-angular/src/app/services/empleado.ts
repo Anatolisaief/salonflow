@@ -11,21 +11,15 @@ export class EmpleadoService{
   private readonly apiUrl='http://localhost:8080/empleados';
 
   getEmpleados():Observable<Empleado[]>{
-    return this.http.get<Empleado[]>(this.apiUrl,{
-      withCredentials:true
-    });
+    return this.http.get<Empleado[]>(this.apiUrl);
   }
 
   getEmpleado(id:number):Observable<Empleado>{
-    return this.http.get<Empleado>(`${this.apiUrl}/${id}`,{
-      withCredentials:true
-    });
+    return this.http.get<Empleado>(`${this.apiUrl}/${id}`);
   }
 
   crearEmpleado(empleado:EmpleadoFormulario):Observable<Empleado>{
-    return this.http.post<Empleado>(this.apiUrl,empleado,{
-      withCredentials:true
-    });
+    return this.http.post<Empleado>(this.apiUrl,empleado);
   }
 
   actualizarEmpleado(
@@ -34,14 +28,11 @@ export class EmpleadoService{
   ):Observable<Empleado>{
     return this.http.put<Empleado>(
       `${this.apiUrl}/${id}`,
-      empleado,
-      {withCredentials:true}
+      empleado
     );
   }
 
   eliminarEmpleado(id:number):Observable<void>{
-    return this.http.delete<void>(`${this.apiUrl}/${id}`,{
-      withCredentials:true
-    });
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

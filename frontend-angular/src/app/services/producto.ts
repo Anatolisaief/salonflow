@@ -14,15 +14,12 @@ export class ProductoService{
   private readonly apiUrl='http://localhost:8080/productos';
 
   getProductos():Observable<Producto[]>{
-    return this.http.get<Producto[]>(this.apiUrl,{
-      withCredentials:true
-    });
+    return this.http.get<Producto[]>(this.apiUrl);
   }
 
   getProducto(id:number):Observable<Producto>{
     return this.http.get<Producto>(
-      `${this.apiUrl}/${id}`,
-      {withCredentials:true}
+      `${this.apiUrl}/${id}`
     );
   }
 
@@ -31,8 +28,7 @@ export class ProductoService{
   ):Observable<Producto>{
     return this.http.post<Producto>(
       this.apiUrl,
-      producto,
-      {withCredentials:true}
+      producto
     );
   }
 
@@ -42,29 +38,25 @@ export class ProductoService{
   ):Observable<Producto>{
     return this.http.put<Producto>(
       `${this.apiUrl}/${id}`,
-      producto,
-      {withCredentials:true}
+      producto
     );
   }
 
   eliminarProducto(id:number):Observable<void>{
     return this.http.delete<void>(
-      `${this.apiUrl}/${id}`,
-      {withCredentials:true}
+      `${this.apiUrl}/${id}`
     );
   }
 
   buscarPorNombre(nombre:string):Observable<Producto[]>{
     return this.http.get<Producto[]>(
-      `${this.apiUrl}/nombre/${encodeURIComponent(nombre)}`,
-      {withCredentials:true}
+      `${this.apiUrl}/nombre/${encodeURIComponent(nombre)}`
     );
   }
 
   buscarPorMarca(marca:string):Observable<Producto[]>{
     return this.http.get<Producto[]>(
-      `${this.apiUrl}/marca/${encodeURIComponent(marca)}`,
-      {withCredentials:true}
+      `${this.apiUrl}/marca/${encodeURIComponent(marca)}`
     );
   }
 }
