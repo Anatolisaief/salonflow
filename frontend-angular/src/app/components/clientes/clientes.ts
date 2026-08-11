@@ -232,17 +232,22 @@ export class Clientes implements OnInit{
     this.paginaActual.set(1);
   }
 
-  mostrarAlerta(
-    mensaje:string,
-    tipo:'success'|'danger'|'warning'
-  ):void{
-    this.mensaje.set(mensaje);
-    this.tipoAlerta.set(tipo);
+mostrarAlerta(
+  mensaje:string,
+  tipo:'success'|'danger'|'warning'
+):void{
+  this.mensaje.set(mensaje);
+  this.tipoAlerta.set(tipo);
 
-    setTimeout(()=>{
-      this.mensaje.set(null);
-    },4000);
-  }
+  window.scrollTo({
+    top:0,
+    behavior:'smooth'
+  });
+
+  setTimeout(()=>{
+    this.mensaje.set(null);
+  },4000);
+}
 
   clientesPagina():Cliente[]{
     const inicio=

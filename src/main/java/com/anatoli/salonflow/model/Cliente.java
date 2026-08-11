@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.List;
 
 @Entity
 @Table(name = "clientes")
@@ -43,6 +45,14 @@ public class Cliente {
 
     @Size(max=500,message="Las observaciones no pueden superar los 500 caracteres.")
     private String observaciones;
+
+    @JsonIgnore
+    @OneToMany(
+            mappedBy = "cliente",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<HistorialCliente> historial;
 
     public Cliente() {
     }
@@ -97,5 +107,13 @@ public class Cliente {
 
     public void setObservaciones(String observaciones){
         this.observaciones=observaciones;
+    }
+
+    public List<HistorialCliente> getHistorial(){
+        return historial;
+    }
+
+    public void setHistorial(List<HistorialCliente> historial){
+        this.historial=historial;
     }
 }
