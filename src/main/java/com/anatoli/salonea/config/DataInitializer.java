@@ -1,8 +1,8 @@
-package com.anatoli.salonflow.config;
+package com.anatoli.salonea.config;
 
-import com.anatoli.salonflow.model.Rol;
-import com.anatoli.salonflow.model.Usuario;
-import com.anatoli.salonflow.repository.UsuarioRepository;
+import com.anatoli.salonea.model.Rol;
+import com.anatoli.salonea.model.Usuario;
+import com.anatoli.salonea.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;

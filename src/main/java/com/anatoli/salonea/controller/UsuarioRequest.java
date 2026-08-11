@@ -1,6 +1,6 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
-import com.anatoli.salonflow.model.Rol;
+import com.anatoli.salonea.model.Rol;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

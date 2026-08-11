@@ -1,4 +1,4 @@
-package com.anatoli.salonflow.model;
+package com.anatoli.salonea.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

@@ -1,6 +1,6 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
-import com.anatoli.salonflow.model.Rol;
+import com.anatoli.salonea.model.Rol;
 
 //DTO que contiene únicamente la información que el
 //backend devuelve al frontend, evitando exponer datos sensibles como la contraseña.

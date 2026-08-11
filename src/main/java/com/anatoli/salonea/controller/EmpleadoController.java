@@ -1,7 +1,7 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
-import com.anatoli.salonflow.model.Empleado;
-import com.anatoli.salonflow.repository.EmpleadoRepository;
+import com.anatoli.salonea.model.Empleado;
+import com.anatoli.salonea.repository.EmpleadoRepository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;

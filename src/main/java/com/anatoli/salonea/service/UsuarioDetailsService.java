@@ -1,7 +1,7 @@
-package com.anatoli.salonflow.service;
+package com.anatoli.salonea.service;
 
-import com.anatoli.salonflow.model.Usuario;
-import com.anatoli.salonflow.repository.UsuarioRepository;
+import com.anatoli.salonea.model.Usuario;
+import com.anatoli.salonea.repository.UsuarioRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;

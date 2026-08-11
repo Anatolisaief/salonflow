@@ -1,6 +1,6 @@
-package com.anatoli.salonflow.repository;
+package com.anatoli.salonea.repository;
 
-import com.anatoli.salonflow.model.HistorialCliente;
+import com.anatoli.salonea.model.HistorialCliente;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 

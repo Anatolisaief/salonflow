@@ -1,7 +1,7 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
 import java.time.LocalDateTime;
-import com.anatoli.salonflow.model.EstadoCita;
+import com.anatoli.salonea.model.EstadoCita;
 import jakarta.validation.constraints.NotNull;
 
 //DTO que recibe los datos que envía el frontend cuando se crea o actualiza una cita

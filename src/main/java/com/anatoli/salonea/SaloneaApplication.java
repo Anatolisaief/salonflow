@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class SalonflowApplication {
+public class SaloneaApplication {
 	public static void main(String[] args) {
-		SpringApplication.run(SalonflowApplication.class, args);
+		SpringApplication.run(SaloneaApplication.class, args);
 	}
 }

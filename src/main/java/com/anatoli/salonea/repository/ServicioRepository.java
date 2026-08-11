@@ -1,6 +1,6 @@
-package com.anatoli.salonflow.repository;
+package com.anatoli.salonea.repository;
 
-import com.anatoli.salonflow.model.Servicio;
+import com.anatoli.salonea.model.Servicio;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

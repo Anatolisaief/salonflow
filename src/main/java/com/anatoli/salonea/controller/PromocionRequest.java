@@ -1,4 +1,4 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
 import java.time.LocalDate;
 import java.util.List;

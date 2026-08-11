@@ -1,7 +1,7 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
-import com.anatoli.salonflow.model.Producto;
-import com.anatoli.salonflow.repository.ProductoRepository;
+import com.anatoli.salonea.model.Producto;
+import com.anatoli.salonea.repository.ProductoRepository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;

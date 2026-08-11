@@ -1,6 +1,6 @@
-package com.anatoli.salonflow.config;
+package com.anatoli.salonea.config;
 
-import com.anatoli.salonflow.service.UsuarioDetailsService;
+import com.anatoli.salonea.service.UsuarioDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -12,15 +12,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
-
-import org.springframework.http.HttpMethod;
 
 // configura la seguridad de Spring Security: login, permisos, contraseña, páginas protegidas y logout.
 @Configuration //configuración de Spring. Spring la lee al iniciar la aplicación

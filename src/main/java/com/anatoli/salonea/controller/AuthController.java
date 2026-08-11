@@ -1,7 +1,7 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
-import com.anatoli.salonflow.model.Usuario;
-import com.anatoli.salonflow.repository.UsuarioRepository;
+import com.anatoli.salonea.model.Usuario;
+import com.anatoli.salonea.repository.UsuarioRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;

@@ -1,6 +1,6 @@
-package com.anatoli.salonflow.repository;
+package com.anatoli.salonea.repository;
 
-import com.anatoli.salonflow.model.Cita;
+import com.anatoli.salonea.model.Cita;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;

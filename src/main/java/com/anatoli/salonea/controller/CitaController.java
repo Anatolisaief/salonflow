@@ -1,15 +1,15 @@
-package com.anatoli.salonflow.controller;
+package com.anatoli.salonea.controller;
 
-import com.anatoli.salonflow.model.Cita;
-import com.anatoli.salonflow.repository.CitaRepository;
-import com.anatoli.salonflow.repository.ClienteRepository;
-import com.anatoli.salonflow.repository.EmpleadoRepository;
-import com.anatoli.salonflow.repository.ServicioRepository;
+import com.anatoli.salonea.model.Cita;
+import com.anatoli.salonea.repository.CitaRepository;
+import com.anatoli.salonea.repository.ClienteRepository;
+import com.anatoli.salonea.repository.EmpleadoRepository;
+import com.anatoli.salonea.repository.ServicioRepository;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
-import com.anatoli.salonflow.model.Cliente;
-import com.anatoli.salonflow.model.Servicio;
-import com.anatoli.salonflow.model.Empleado;
+import com.anatoli.salonea.model.Cliente;
+import com.anatoli.salonea.model.Servicio;
+import com.anatoli.salonea.model.Empleado;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.access.prepost.PreAuthorize;
