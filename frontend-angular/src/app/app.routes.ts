@@ -1,3 +1,6 @@
+// Define las rutas de navegación de la aplicación y controla el acceso
+// a determinadas páginas según la autenticación y el rol del usuario.
+
 import {Routes} from '@angular/router';
 
 import {Inicio} from './components/inicio/inicio';
@@ -16,20 +19,21 @@ import {LoginComponent} from './components/login/login';
 import {authGuard} from './guards/auth-guard';
 import {adminGuard} from './guards/admin-guard';
 
+// array de objetos que representan rutas
 export const routes:Routes=[
   {
-    path:'',
-    redirectTo:'login',
-    pathMatch:'full'
+    path:'', //URL de la página
+    redirectTo:'login', //en vez de mostrar un componente, redirige a otra ruta.
+    pathMatch:'full' //si la ruta es exactamente /, redirige a /login
   },
   {
     path:'login',
-    component:LoginComponent
+    component:LoginComponent //componente que Angular debe mostrar cuando se entra en esa URL
   },
   {
     path:'inicio',
     component:Inicio,
-    canActivate:[authGuard]
+    canActivate:[authGuard] //guards que deben dar permiso antes de entrar.
   },
   {
     path:'clientes',
@@ -82,7 +86,7 @@ export const routes:Routes=[
     canActivate:[authGuard]
   },
   {
-    path:'**',
+    path:'**',  //** significa cualquier ruta que no exista.
     redirectTo:'login'
   }
 ];

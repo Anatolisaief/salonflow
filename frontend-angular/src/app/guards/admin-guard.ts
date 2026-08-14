@@ -3,6 +3,8 @@ import {CanActivateFn,Router} from '@angular/router';
 import {AuthService} from '../services/auth';
 import {catchError,map,of} from 'rxjs';
 
+// impide que un empleado entre en páginas reservadas al administrador
+
 export const adminGuard:CanActivateFn=()=>{
   const authService=inject(AuthService);
   const router=inject(Router);

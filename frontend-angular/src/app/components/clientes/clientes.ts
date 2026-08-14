@@ -37,10 +37,13 @@ export class Clientes implements OnInit{
 
   nuevoCliente:ClienteFormulario=this.crearClienteVacio();
 
+  // Se ejecuta al iniciar el componente y carga la lista de clientes.
   ngOnInit():void{
     this.cargarClientes();
   }
 
+  // Obtiene todos los clientes del backend, los ordena por ID
+// y actualiza la lista mostrada en pantalla.
   cargarClientes():void{
     this.clienteService.getClientes().subscribe({
       next:clientes=>{
@@ -60,6 +63,8 @@ export class Clientes implements OnInit{
     });
   }
 
+  // Valida el formulario y decide si se debe crear
+// un cliente nuevo o actualizar uno existente.
   guardarCliente():void{
   if(!this.validarCliente()){
     return;
@@ -74,6 +79,7 @@ export class Clientes implements OnInit{
   }
 }
 
+// Envía al backend los datos del nuevo cliente y actualiza la lista.
   private crearCliente():void{
     this.clienteService.crearCliente(this.nuevoCliente).subscribe({
       next:()=>{
@@ -94,6 +100,9 @@ export class Clientes implements OnInit{
     });
   }
 
+
+  // Carga los datos del cliente seleccionado en el formulario
+// para permitir su edición.
   editarCliente(cliente:Cliente):void{
     this.clienteEditandoId.set(cliente.id);
 
@@ -114,6 +123,8 @@ export class Clientes implements OnInit{
     });
   }
 
+
+  // Envía al backend los nuevos datos del cliente que se está editando.
   private actualizarCliente(id:number):void{
     this.clienteService
       .actualizarCliente(id,this.nuevoCliente)
@@ -136,14 +147,19 @@ export class Clientes implements OnInit{
       });
   }
 
+
+  // Guarda el ID del cliente seleccionado para mostrar
+// el diálogo de confirmación de eliminación.
   abrirModalEliminar(id:number):void{
     this.clienteEliminarId.set(id);
   }
 
+  // Cierra el diálogo de eliminación.
   cerrarModalEliminar():void{
     this.clienteEliminarId.set(null);
   }
 
+  // Elimina el cliente seleccionado y actualiza la lista.
   confirmarEliminar():void{
     const id=this.clienteEliminarId();
 
@@ -171,16 +187,22 @@ export class Clientes implements OnInit{
     });
   }
 
+
+  // Cancela la edición actual y restablece el formulario.
   cancelarEdicion():void{
     this.clienteEditandoId.set(null);
     this.limpiarFormulario();
   }
 
+  // Restablece todos los campos del formulario.
   limpiarFormulario():void{
     this.nuevoCliente=this.crearClienteVacio();
     this.changeDetector.markForCheck();
   }
 
+
+  // Crea un objeto vacío con la estructura necesaria
+// para el formulario de clientes.
   private crearClienteVacio():ClienteFormulario{
     return{
       nombre:'',
@@ -192,6 +214,8 @@ export class Clientes implements OnInit{
     };
   }
 
+
+  // Filtra los clientes según el tipo y el valor de búsqueda introducidos.
   buscarClientes():void{
     const valor=this.textoBusqueda.trim().toLowerCase();
 
@@ -226,12 +250,16 @@ export class Clientes implements OnInit{
     }
   }
 
+  // Elimina los filtros y vuelve a mostrar todos los clientes.
   mostrarTodos():void{
     this.textoBusqueda='';
     this.clientesFiltrados.set(this.clientes());
     this.paginaActual.set(1);
   }
 
+
+  // Muestra una alerta, desplaza la página hacia ella
+// y la oculta automáticamente después de 4 segundos.
 mostrarAlerta(
   mensaje:string,
   tipo:'success'|'danger'|'warning'
@@ -249,6 +277,9 @@ mostrarAlerta(
   },4000);
 }
 
+
+// Devuelve únicamente los clientes correspondientes
+// a la página actual de la paginación.
   clientesPagina():Cliente[]{
     const inicio=
       (this.paginaActual()-1)*this.elementosPorPagina;
@@ -259,12 +290,15 @@ mostrarAlerta(
     );
   }
 
+
+  // Calcula el número total de páginas necesarias.
   totalPaginas():number{
     return Math.ceil(
       this.clientesFiltrados().length/this.elementosPorPagina
     );
   }
 
+  // Genera un array con los números de página disponibles.
   paginas():number[]{
     return Array.from(
       {length:this.totalPaginas()},
@@ -272,12 +306,16 @@ mostrarAlerta(
     );
   }
 
+
+  // Cambia la página actual si el número indicado es válido.
   cambiarPagina(pagina:number):void{
     if(pagina>=1&&pagina<=this.totalPaginas()){
       this.paginaActual.set(pagina);
     }
   }
 
+  // Comprueba que los datos introducidos cumplen
+// las reglas de validación antes de enviarlos al backend.
   private validarCliente():boolean{
   const nombre=this.nuevoCliente.nombre.trim();
   const telefono=this.nuevoCliente.telefono.trim();
