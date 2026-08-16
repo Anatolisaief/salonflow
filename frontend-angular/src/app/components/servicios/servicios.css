@@ -17,3 +17,14 @@
   background:#fff;
   box-shadow:0 10px 30px rgba(0,0,0,.2);
 }
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,
+td{
+  padding:10px;
+  border:1px solid #ccc;
+}

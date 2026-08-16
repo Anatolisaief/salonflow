@@ -5,6 +5,17 @@ h1{
   -webkit-text-fill-color:initial;
 }
 
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,
+td{
+  padding:10px;
+  border:1px solid #ccc;
+}
+
 .btn-volver{
   background:#ff8a78;
   color:white;
